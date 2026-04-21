@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMSAI v67.36 // GEMMA CORE & K-POP UPDATE</title>
+    <style>
+        :root { 
+            /* --- THEME: VAPORWAVE / K-POP NEON --- */
+            --bg: #050505; --panel: #0b0b0b; 
+            --blue: #00e5ff; --pink: #ff00ff; --purple: #9d00ff;
+            --gradient: linear-gradient(135deg, var(--blue), var(--pink), var(--purple));
+            --cyan: var(--blue); --cyan-dim: rgba(0, 229, 255, 0.1); 
+            --red: #ff3333; --red-dim: rgba(255, 51, 51, 0.15);
+            --green: #00ff9d; --gold: #ffd700; 
+            --text: #e0e6ed; --border: #1a1a1a; 
+            --font-ui: 'Segoe UI', system-ui, sans-serif; 
+            --font-mono: 'Consolas', 'Courier New', monospace;
+        }
+
+        /* ENGINE OVERRIDES */
+        body.engine-active {
+            --cyan: #ff00ff; --cyan-dim: rgba(255, 0, 255, 0.1);
+            --panel: #110011; --border: #330033;
+            --gradient: linear-gradient(135deg, #ff00ff, #9d00ff); 
+        }
+        body.engine-active #engineBtn {
+            background: var(--cyan-dim); box-shadow: 0 0 10px var(--cyan);
+            border-color: var(--cyan); color: var(--cyan);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--panel); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+        body { background: var(--bg); color: var(--text); font-family: var(--font-ui); height: 100vh; display: flex; overflow: hidden; font-size: 13px; letter-spacing: 0.5px; transition: 0.5s ease; }
+
+        /* --- SYSTEM MODALS --- */
+        .sys-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 5000; backdrop-filter: blur(2px); }
+        .sys-modal { width: 400px; background: #080808; border: 1px solid var(--cyan); padding: 20px; box-shadow: 0 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 15px; }
+        .sys-header { font-family: var(--font-mono); color: var(--cyan); border-bottom: 1px solid #333; padding-bottom: 10px; font-weight: bold; letter-spacing: 1px; }
+        .sys-body { font-size: 0.9rem; color: #ccc; line-height: 1.5; }
+        .sys-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+        .sys-btn { padding: 8px 20px; border: 1px solid #333; background: #111; color: #fff; cursor: pointer; font-family: var(--font-mono); transition: 0.2s; }
+        .sys-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+        .sys-btn.confirm { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+
+        /* --- AUTH OVERLAY: PROFESSIONAL AMBIENT BACKGROUND --- */
+        .overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; overflow: hidden; background: linear-gradient(135deg, #05010a 0%, #000000 50%, #000a12 100%); background-size: 200% 200%; animation: subtleShift 15s ease infinite; }
+        @keyframes subtleShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        
+        .overlay::after { content: ""; position: absolute; top: 20%; left: 25%; width: 500px; height: 500px; background: var(--purple); filter: blur(180px); opacity: 0.15; z-index: 0; animation: floatOrb 25s ease-in-out infinite alternate; pointer-events: none; }
+        .overlay::before { content: ""; position: absolute; bottom: 15%; right: 25%; width: 400px; height: 400px; background: var(--cyan); filter: blur(150px); opacity: 0.15; z-index: 0; animation: floatOrb 20s ease-in-out infinite alternate-reverse; pointer-events: none; }
+        @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(60px, -60px) scale(1.1); } }
+        
+        .login-box, .overlay > div { position: relative; z-index: 1; }
+        
+        .login-box { width: 380px; border: 1px solid rgba(255,255,255,0.1); padding: 30px; background: rgba(8, 8, 8, 0.85); backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 229, 255, 0.02); border-radius: 8px; }
+        .auth-inp { background: rgba(0,0,0,0.6); border: 1px solid #333; color: var(--cyan); padding: 12px; font-family: var(--font-mono); text-align: center; letter-spacing: 2px; border-radius: 4px; transition: 0.3s; }
+        .auth-inp:focus { border-color: var(--cyan); outline: none; }
+        .auth-btn { background: var(--gradient); color: #000; font-weight: 800; border: none; padding: 15px; cursor: pointer; font-family: var(--font-mono); letter-spacing: 1px; transition: 0.2s; margin-top: 5px; border-radius: 4px; }
+        .auth-btn:hover { box-shadow: 0 0 20px var(--cyan-dim); filter: brightness(1.2); }
+        .auth-tabs { display: flex; gap: 10px; margin-bottom: 5px; }
+        .tab-btn { flex: 1; padding: 10px; background: rgba(0,0,0,0.4); border: 1px solid #333; color: #666; cursor: pointer; text-align: center; font-family: var(--font-mono); font-size: 0.8rem; border-radius: 4px; transition: 0.3s; }
+        .tab-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 229, 255, 0.1); }
+        .guest-link { color: #888; font-size: 0.75rem; text-align: center; cursor: pointer; transition: 0.2s; margin-top: 5px; }
+        .guest-link:hover { color: var(--cyan); text-shadow: 0 0 5px var(--cyan); }
+
+        /* --- SIDEBAR BASE --- */
+        .sidebar { width: 300px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; transition: width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); flex-shrink: 0; overflow-x: hidden; }
+        .sidebar.locked { filter: blur(8px); pointer-events: none; opacity: 0.4; }
+
+        /* --- SIDEBAR COLLAPSED STATE --- */
+        .sidebar.collapsed { width: 65px; }
+        .sidebar.collapsed .brand-text { display: none; }
+        .sidebar.collapsed .toggle-btn { transform: rotate(180deg); width: 100%; text-align: center; margin: 0; padding: 0; }
+        .sidebar.collapsed .status-bar span:not(.user-tag) { display: none; }
+        .sidebar.collapsed .user-tag { font-size: 9px; padding: 1px; margin: 0 auto; text-align: center; }
+        .sidebar.collapsed .music-title span:not(.sec-icon) { display: none; }
+        .sidebar.collapsed .music-title .sec-icon { display: block; font-size: 1.2rem; margin: 0 auto; }
+        .sidebar.collapsed .genre-select, .sidebar.collapsed .track-controls, .sidebar.collapsed .volume-control { display: none; }
+        .sidebar.collapsed .sec-txt, .sidebar.collapsed .sec-btn, .sidebar.collapsed .voice-toggle-btn { display: none; }
+        .sidebar.collapsed .sec-icon { display: block; font-size: 1.2rem; margin: 0 auto; text-align: center; cursor: pointer; }
+        .sidebar.collapsed .list-item .item-text, .sidebar.collapsed .list-item .edit-icon, .sidebar.collapsed .list-item .del-icon { display: none; }
+        .sidebar.collapsed .list-item .btn-icon { display: block !important; font-size: 1.2rem; margin: 0 auto; }
+        .sidebar.collapsed .sub-list { display: none !important; } 
+        .sidebar.collapsed .collapsible-header { font-size: 0; justify-content: center; }
+        .sidebar.collapsed .collapsible-header::after { content: "📂"; font-size: 1.2rem; display: block; margin: 0 auto; }
+        .sidebar.collapsed .controls { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .sidebar.collapsed .controls .ctl-btn { width: 100%; padding: 10px 0; }
+        .sidebar.collapsed .controls .btn-txt { display: none; }
+        .sidebar.collapsed .controls .btn-icon { font-size: 1.2rem; margin: 0; }
+        .sidebar.collapsed .list-wrap { padding: 5px; }
+        .sidebar.collapsed #teachingMode { display: none; }
+
+        @keyframes ambientGlow {
+            0% { filter: drop-shadow(0 0 5px var(--cyan)); stroke: var(--cyan); }
+            50% { filter: drop-shadow(0 0 15px var(--pink)); stroke: #fff; }
+            100% { filter: drop-shadow(0 0 5px var(--cyan)); stroke: var(--cyan); }
+        }
+        @keyframes bgGradientShift {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+        @keyframes simulatedBeat {
+            0% { border-bottom-width: 2px; filter: brightness(1); box-shadow: 0 0 0px transparent; }
+            50% { border-bottom-width: 6px; filter: brightness(1.2); box-shadow: 0 4px 15px rgba(255,0,255,0.4); }
+            100% { border-bottom-width: 2px; filter: brightness(1); box-shadow: 0 0 0px transparent; }
+        }
+        .brand { 
+            padding: 15px; 
+            border-bottom: 2px solid transparent; 
+            background: linear-gradient(180deg, #0f0f0f, #0b0b0b) padding-box, 
+                        linear-gradient(90deg, var(--cyan), var(--pink), var(--purple), var(--cyan)) border-box; 
+            background-size: 200% 100%;
+            animation: bgGradientShift 4s linear infinite;
+            display: flex; align-items: center; gap: 10px; 
+            transition: border-bottom-width 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+        }
+        .brand.sim-playing {
+            animation: simulatedBeat 0.5s ease-in-out infinite alternate, bgGradientShift 2s linear infinite !important;
+        }
+        .toggle-btn { cursor: pointer; color: var(--cyan); font-family: var(--font-mono); font-weight: bold; font-size: 1rem; transition: 0.3s; padding: 0 5px; margin-left: auto; }
+        .toggle-btn:hover { text-shadow: 0 0 10px var(--cyan); }
+
+        .logo-svg { width: 30px; height: 30px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: ambientGlow 4s ease-in-out infinite; }
+        .thinking .logo-svg { animation: pulse 0.5s infinite alternate; filter: drop-shadow(0 0 20px var(--cyan)); stroke: var(--cyan); }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); stroke: #fff; } }
+
+        @keyframes dropIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes popUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeftItem { from { opacity: 0; transform: translateX(-15px); } to { opacity: 1; transform: translateX(0); } }
+
+        .status-bar { padding: 6px 15px; background: #080808; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.7rem; display: flex; justify-content: space-between; color: #666; animation: dropIn 0.5s ease both; }
+        .user-tag { font-weight: bold; padding: 1px 5px; border-radius: 3px; background: #111; border: 1px solid #333; transition: 0.3s;}
+        .user-tag.admin { color: var(--red); border-color: rgba(255, 51, 51, 0.5); }
+        .user-tag.guest { color: var(--green); border-color: rgba(0, 255, 157, 0.3); }
+        .cooldown-bar { color: var(--red); display: none; align-items: center; gap: 5px; animation: flash 1s infinite; }
+
+        .music-player { padding: 10px 15px; border-bottom: 1px solid var(--border); background: #0a0a0a; animation: slideInRight 0.6s ease both 0.1s; }
+        .music-title { font-size: 0.65rem; color: #555; font-weight: bold; margin-bottom: 6px; font-family: var(--font-mono); display:flex; justify-content:space-between; align-items: center; }
+        
+        .voice-toggle-btn { background:none; border:1px solid #333; color:#888; font-family:var(--font-mono); font-size:0.6rem; cursor:pointer; padding:2px 5px; border-radius:3px; transition:0.3s; }
+        .voice-toggle-btn:hover { border-color:var(--cyan); color:var(--cyan); box-shadow: 0 0 5px rgba(0,229,255,0.2); }
+
+        .genre-select { width: 100%; background: #111; border: 1px solid #333; color: #aaa; padding: 5px; font-family: var(--font-mono); font-size: 0.7rem; margin-bottom: 6px; cursor: pointer; transition: 0.3s; }
+        .genre-select:hover { border-color: var(--cyan); color: #fff; }
+        .track-controls { display: flex; gap: 5px; margin-bottom: 6px; }
+        .track-btn { flex: 1; background: #111; border: 1px solid #333; color: #666; font-size: 0.65rem; cursor: pointer; padding: 5px 2px; text-align: center; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); position: relative; overflow: hidden; }
+        .track-btn:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 4px 10px rgba(0, 229, 255, 0.15); transform: translateY(-1px); }
+        .track-btn.active { background: var(--cyan-dim); color: var(--cyan); border-color: var(--cyan); box-shadow: inset 0 0 10px var(--cyan-dim); }
+        .volume-control { display: flex; align-items: center; gap: 5px; font-size: 0.7rem; color: #666; }
+        input[type=range] { width: 100%; accent-color: var(--pink); height: 3px; background: #333; transition: 0.2s; }
+        input[type=range]:hover { accent-color: var(--cyan); }
+
+        .list-wrap { flex: 1; overflow-y: auto; padding: 5px 10px; display: flex; flex-direction: column; gap: 5px; }
+        .section-header { padding: 8px 15px 2px; font-size: 0.7rem; color: #555; font-weight: bold; display: flex; justify-content: space-between; align-items: center; animation: fadeInScale 0.5s ease both 0.2s; }
+        
+        .list-item { padding: 8px 10px; border-radius: 4px; background: rgba(255,255,255,0.02); cursor: pointer; display: flex; justify-content: space-between; align-items: center; border: 1px solid transparent; transition: background 0.3s, border-color 0.3s, transform 0.2s; animation: slideInLeftItem 0.4s ease both; }
+        #adminUserContainer .list-item { padding: 4px 10px !important; font-size: 0.8rem !important; min-height: 28px; }
+        
+        .collapsible-header { cursor: pointer; background: rgba(0, 229, 255, 0.05); border: 1px dashed #333; justify-content: center; }
+        .collapsible-header:hover { text-shadow: 0 0 5px var(--cyan); border-color: var(--cyan); }
+
+        .list-item:hover { border-color: #333; background: rgba(255,255,255,0.05); transform: translateX(3px); }
+        .list-item.active { border-color: var(--cyan); background: var(--cyan-dim); box-shadow: 0 0 10px var(--cyan-dim); }
+        .item-text { font-size: 0.75rem; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+        
+        .del-icon { color: #555; font-size: 0.8rem; padding: 2px 5px; opacity: 0; transition: 0.2s; cursor: pointer; }
+        .edit-icon { color: #555; font-size: 0.8rem; padding: 2px 5px; opacity: 0; transition: 0.2s; cursor: pointer; }
+        .list-item:hover .del-icon, .list-item:hover .edit-icon { opacity: 1; } 
+        .del-icon:hover { color: var(--red); }
+        .edit-icon:hover { color: var(--gold); }
+
+        .controls { padding: 10px; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #080808; transition: 0.3s; }
+        .ctl-btn { padding: 6px; background: #111; border: 1px solid #333; color: #888; font-family: var(--font-mono); font-size: 0.65rem; cursor: pointer; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); text-align: center; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 3px; }
+        
+        #gameBtn { border-color: var(--pink); color: var(--pink); font-weight: bold; transition: 0.3s; }
+        #gameBtn:hover { background: rgba(255, 0, 255, 0.15); box-shadow: 0 0 10px rgba(255, 0, 255, 0.4); text-shadow: 0 0 5px var(--pink); }
+
+        #engineBtn { border-color: var(--purple); color: var(--purple); font-weight: bold; }
+        #autoBtn { color: var(--gold); border-color: var(--gold); }
+
+        .ctl-btn:hover { color: var(--cyan); border-color: var(--cyan); transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0, 229, 255, 0.15); }
+        .ctl-btn.danger:hover { color: var(--red); border-color: var(--red); box-shadow: 0 4px 10px rgba(255, 51, 51, 0.15); }
+        
+        @keyframes bgShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .main { 
+            flex: 1; display: flex; flex-direction: column; 
+            background: linear-gradient(-45deg, #0a0410, #00121a, #1a001a, #080014); 
+            background-size: 300% 300%;
+            animation: bgShift 12s ease-in-out infinite;
+            position: relative; min-width: 0; z-index: 1;
+        }
+        
+        .main::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 229, 255, 0.02) 2px, rgba(0, 229, 255, 0.02) 4px);
+            pointer-events: none; z-index: -1;
+        }
+
+        .chat-log { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth; }
+        
+        .msg { max-width: 80%; display: flex; flex-direction: column; opacity: 0; animation: slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; position: relative; transform-origin: bottom left; }
+        .msg.guest, .msg.admin { transform-origin: bottom right; }
+        @keyframes slideUp { 
+            from { opacity: 0; transform: translateY(15px) scale(0.95); } 
+            to { opacity: 1; transform: translateY(0) scale(1); } 
+        }
+        
+        .msg-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-family: var(--font-mono); font-size: 0.65rem; font-weight: bold; letter-spacing: 0.5px; opacity: 0.9; }
+        .msg-icon { width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #000; box-shadow: 0 0 5px rgba(0,0,0,0.5); }
+        
+        .bubble { 
+            padding: 8px 14px; 
+            font-size: 0.88rem; 
+            line-height: 1.45; 
+            border-radius: 6px; 
+            transition: 0.3s; 
+            white-space: pre-wrap; 
+            word-wrap: break-word; 
+        }
+
+        .bubble h1, .bubble h2, .bubble h3 { color: var(--cyan); margin: 10px 0 5px; text-shadow: 0 0 5px var(--cyan-dim); border-bottom: 1px solid rgba(0, 229, 255, 0.2); padding-bottom: 3px; font-family: var(--font-mono); font-size: 1.1rem; }
+        .bubble h1 { font-size: 1.3rem; }
+        .bubble ul { margin: 5px 0 5px 25px; padding: 0; }
+        .bubble li { margin-bottom: 4px; }
+
+        @keyframes borderPulseCamie { 0%, 100% { border-left-color: var(--pink); box-shadow: 0 0 10px rgba(255,0,255,0.3); } 50% { border-left-color: var(--purple); box-shadow: 0 0 20px rgba(157,0,255,0.6); } }
+        @keyframes borderPulseUser { 0%, 100% { border-right-color: var(--cyan); box-shadow: 0 0 10px rgba(0,229,255,0.3); } 50% { border-right-color: #0077ff; box-shadow: 0 0 20px rgba(0,119,255,0.6); } }
+        @keyframes borderPulseAdmin { 0%, 100% { border-right-color: var(--red); box-shadow: 0 0 10px rgba(255,51,51,0.3); } 50% { border-right-color: #ff8888; box-shadow: 0 0 20px rgba(255,51,51,0.6); } }
+
+        .typing-dots { display: flex; gap: 4px; padding: 4px 2px; align-items: center; justify-content: center; }
+        .typing-dots span { width: 6px; height: 6px; background: var(--pink); border-radius: 50%; animation: blink 1.4s infinite both; }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1.2); } }
+
+        .msg.constructing .bubble { border-right: 3px solid var(--pink); animation: cursorBlink 0.5s step-end infinite alternate, borderPulseCamie 6s ease-in-out infinite; padding-right: 12px; }
+        @keyframes cursorBlink { 50% { border-right-color: transparent; } }
+
+        .msg.camie { align-self: flex-start; }
+        .msg.camie .msg-meta { color: var(--pink); }
+        .msg.camie .msg-icon { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff; }
+        .msg.camie .bubble { background: linear-gradient(135deg, rgba(157, 0, 255, 0.15), rgba(255, 0, 255, 0.05)); border-left: 2px solid var(--pink); color: #e0e6ed; border-radius: 0 12px 12px 12px; backdrop-filter: blur(4px); animation: borderPulseCamie 5s ease-in-out infinite; }
+
+        .msg.guest { align-self: flex-end; align-items: flex-end; }
+        .msg.guest .msg-meta { color: var(--blue); flex-direction: row-reverse; }
+        .msg.guest .msg-icon { background: var(--blue); color: #000; }
+        .msg.guest .bubble { background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(0, 119, 255, 0.05)); border-right: 2px solid var(--blue); text-align: right; color: #fff; border-radius: 12px 0 12px 12px; backdrop-filter: blur(4px); animation: borderPulseUser 6s ease-in-out infinite; }
+
+        .msg.admin { align-self: flex-end; align-items: flex-end; }
+        .msg.admin .msg-meta { color: var(--red); flex-direction: row-reverse; }
+        .msg.admin .msg-icon { background: var(--red); color: #000; }
+        .msg.admin .bubble { background: linear-gradient(135deg, rgba(255, 51, 51, 0.15), rgba(200, 0, 0, 0.05)); border-right: 2px solid var(--red); text-align: right; color: #fff; border-radius: 12px 0 12px 12px; backdrop-filter: blur(4px); animation: borderPulseAdmin 5s ease-in-out infinite; }
+
+        .msg.system { align-self: center; width: 100%; text-align: center; max-width: 100%; margin: 8px 0; opacity: 0.7; animation: slideUp 0.3s forwards; }
+        .system .bubble { background: transparent; border: 1px dashed #555; color: #999; font-size: 0.7rem; padding: 4px 12px; display: inline-block; font-family: var(--font-mono); box-shadow: none; border-radius: 20px; animation: none; }
+
+        .code-container { background: #050505; border: 1px solid #333; border-radius: 6px; margin: 10px 0; overflow: hidden; text-align: left; }
+        
+        .code-header { background: #111; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; font-family: var(--font-mono); font-size: 0.75rem; color: #888; user-select: none; -webkit-user-select: none; }
+        
+        .code-lang { text-transform: uppercase; font-weight: bold; color: var(--cyan); letter-spacing: 1px;}
+        .copy-btn { background: var(--cyan-dim); border: 1px solid var(--cyan); color: var(--cyan); padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.7rem; font-family: var(--font-mono); transition: 0.2s; font-weight: bold;}
+        .copy-btn:hover { background: var(--cyan); color: #000; box-shadow: 0 0 10px var(--cyan-dim); }
+        .code-container pre { margin: 0; padding: 12px; overflow-x: auto; border: none; background: transparent !important; white-space: pre; }
+        code { font-family: var(--font-mono); color: var(--pink); background: rgba(255,0,255,0.1); padding: 2px 4px; border-radius: 3px; font-size: 0.9em; }
+        pre code { color: #e0e6ed; background: transparent; padding: 0; }
+        
+        pre { background: rgba(0,0,0,0.6) !important; border: 1px solid #333; padding: 12px; margin: 10px 0; border-radius: 6px; font-family: var(--font-mono); font-size: 0.8rem; overflow-x: auto; white-space: pre-wrap; text-align: left; border-left: 4px solid var(--purple); backdrop-filter: blur(5px); }
+        
+        .prompt-btn { background: rgba(0, 0, 0, 0.6); border: 1px solid #333; color: #aaa; padding: 6px 12px; border-radius: 12px; font-family: var(--font-ui); font-size: 0.75rem; cursor: pointer; transition: 0.3s; backdrop-filter: blur(4px); white-space: nowrap; }
+        .prompt-btn:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px rgba(0,229,255,0.2); transform: translateY(-2px); }
+
+        .input-area { padding: 15px 20px; background: var(--panel); border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 2; }
+        .input-row { display: flex; gap: 10px; width: 100%; position: relative; }
+        
+        .attach-btn { background: #111; border: 1px solid #333; color: var(--cyan); cursor: pointer; border-radius: 6px; transition: 0.2s; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; width: 45px; }
+        .attach-btn:hover { background: var(--cyan); color: #000; box-shadow: 0 0 10px var(--cyan-dim); }
+
+        textarea { flex: 1; height: 40px; background: #050505; border: 1px solid #333; color: #fff; padding: 12px; resize: none; font-family: var(--font-ui); font-size: 0.9rem; border-radius: 6px; transition:0.2s; }
+        textarea:focus { border-color: var(--cyan); box-shadow: 0 0 15px var(--cyan-dim); }
+        
+        @keyframes pulseGlow { from { box-shadow: 0 0 10px var(--cyan); } to { box-shadow: 0 0 25px var(--cyan); } }
+        .send-btn { width: 55px; background: #111; border: 1px solid #333; color: var(--cyan); font-weight: bold; cursor: pointer; border-radius: 6px; transition: 0.2s; font-size: 1.1rem; }
+        .send-btn:hover { background: var(--cyan); color: #000; animation: pulseGlow 1s infinite alternate; }
+
+        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; place-items: center; z-index: 1500; }
+        .modal { background: #0a0a0a; border: 1px solid var(--cyan); padding: 40px; width: 450px; }
+        .key-input { width: 100%; padding: 12px; background: #000; border: 1px solid #333; color: #fff; margin-bottom: 15px; }
+
+        #memoryList::-webkit-scrollbar { width: 4px; }
+        #memoryList::-webkit-scrollbar-track { background: #050505; }
+        #memoryList::-webkit-scrollbar-thumb { background: #333; }
+    </style>
+</head>
+<body>
+
+<div class="sys-modal-bg" id="sysModal">
+    <div class="sys-modal">
+        <div class="sys-header">/// SYSTEM CONFIRMATION ///</div>
+        <div class="sys-body" id="sysMsg">Are you sure?</div>
+        <div class="sys-actions">
+            <button class="sys-btn" id="sysNo">CANCEL</button>
+            <button class="sys-btn confirm" id="sysYes">CONFIRM</button>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="authScreen">
+    <div style="text-align:center; z-index:2;">
+        <div style="color:var(--cyan); font-family:var(--font-mono); font-size:3.5rem; font-weight:bold; letter-spacing:8px; text-shadow:0 0 30px var(--cyan); margin-bottom:-10px;">CAMSAI</div>
+        <div style="color:var(--pink); font-family:var(--font-mono); font-size:0.9rem; letter-spacing:3px; opacity:0.8;">CATALYST ASSISTANT FOR MACHINE SYNTHESIS</div>
+    </div>
+    
+    <div class="login-box">
+        <div class="auth-tabs">
+            <div class="tab-btn active" id="tabLogin" onclick="AUTH.switchTab('login')">LOGIN</div>
+            <div class="tab-btn" id="tabReg" onclick="AUTH.switchTab('register')">REGISTER</div>
+        </div>
+        <input type="text" id="authName" class="auth-inp" placeholder="USERNAME">
+        <input type="password" id="authPass" class="auth-inp" placeholder="PASSWORD">
+        <button id="authActionBtn" class="auth-btn" onclick="AUTH.submit()">LOGIN</button>
+        <div class="guest-link" onclick="AUTH.guest()">CONTINUE AS GUEST</div>
+    </div>
+    <div style="color:#ff6b6b; font-family:var(--font-mono); font-size:0.75rem; margin-top:15px; padding:8px 12px; background:rgba(255,107,107,0.1); border:1px solid rgba(255,107,107,0.3); border-radius:4px;">
+        ⚠ API Key required. <span style="color:var(--cyan);cursor:pointer;text-decoration:underline;" onclick="document.getElementById('settingsModal').style.display='flex'">Click here</span> to add your key.
+    </div>
+    <div id="authMsg" style="color:var(--red); font-family:var(--font-mono); height:20px; text-align:center"></div>
+</div>
+
+<div class="modal-bg" id="settingsModal">
+    <div class="modal" style="width: 400px; gap: 15px; display: flex; flex-direction: column;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="color:var(--cyan); font-family:var(--font-mono); margin:0;">// SYSTEM SETTINGS</h2>
+            <button onclick="document.getElementById('settingsModal').style.display='none'" style="background:none; border:none; color:var(--red); font-size:1.2rem; cursor:pointer;">✖</button>
+        </div>
+        
+        <div style="background: #050505; border: 1px solid #333; padding: 15px; border-radius: 4px;">
+            <p style="color:#888; font-size:0.8rem; margin-bottom:10px; font-weight:bold;">OMNI-LINK API KEY</p>
+            <div style="display:flex; gap:5px;">
+                <input type="password" id="apiKey" class="key-input" placeholder="Paste Key Here" style="margin-bottom:0; flex:1;">
+                <button class="auth-btn" style="margin-top:0; padding:0 15px;" onclick="AI.manualInit()">SAVE</button>
+            </div>
+            <div style="margin-top:8px; font-size:0.7rem; color:#555;">
+                Copy each piece: <span style="color:var(--cyan);font-family:monospace;background:#111;padding:2px 4px;border-radius:3px;cursor:pointer;" onclick="navigator.clipboard.writeText('AIzaSyAQZd2zN')" title="Click to copy">AIzaSyAQZd2zN</span> + <span style="color:var(--cyan);font-family:monospace;background:#111;padding:2px 4px;border-radius:3px;cursor:pointer;" onclick="navigator.clipboard.writeText('Q1E09x3Z9a')" title="Click to copy">Q1E09x3Z9a</span> + <span style="color:var(--cyan);font-family:monospace;background:#111;padding:2px 4px;border-radius:3px;cursor:pointer;" onclick="navigator.clipboard.writeText('IShr89IgiGmTHkTw')" title="Click to copy">IShr89IgiGmTHkTw</span>
+            </div>
+        </div>
+
+        <div style="background: #050505; border: 1px solid #333; padding: 15px; border-radius: 4px;">
+            <p style="color:#888; font-size:0.8rem; margin-bottom:10px; font-weight:bold;">ADAPTIVE MEMORY</p>
+            <button class="ctl-btn" style="width:100%; padding:10px; font-size:0.8rem; justify-content:center; color:var(--purple); border-color:var(--purple);" onclick="document.getElementById('settingsModal').style.display='none'; APP.showMemory()">🧠 MANAGE MEMORY BANK</button>
+        </div>
+
+        <div style="background: rgba(255,51,51,0.05); border: 1px solid var(--red-dim); padding: 15px; border-radius: 4px; margin-top:5px;">
+            <p style="color:var(--red); font-size:0.8rem; margin-bottom:10px; font-weight:bold;">DANGER ZONE</p>
+            <button class="ctl-btn danger" style="width:100%; padding:10px; font-size:0.8rem; justify-content:center;" onclick="localStorage.clear(); location.reload()">🗑️ WIPE SYSTEM CORE</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-bg" id="memoryModal">
+    <div class="modal" style="width: 500px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h2 style="color:var(--cyan); font-family:var(--font-mono); margin:0;">// MEMORY BANK</h2>
+            <button onclick="document.getElementById('memoryModal').style.display='none'; document.getElementById('settingsModal').style.display='flex';" style="background:none; border:none; color:var(--red); font-size:1.2rem; cursor:pointer;">✖</button>
+        </div>
+        <p style="color:#888; font-size:0.8rem; margin-bottom:15px">Facts CAMIE has learned about you. Add more by typing <code>/prefs [fact]</code> in chat.</p>
+        
+        <div id="memoryList" style="max-height: 200px; overflow-y: auto; background: #050505; border: 1px solid #333; padding: 10px; margin-bottom: 15px; font-family: var(--font-mono); font-size: 0.8rem; color: #ccc;">
+            </div>
+        
+        <button class="auth-btn" style="width:100%; background:var(--red-dim); border:1px solid var(--red); color:var(--red);" onclick="APP.clearMemory()">WIPE MEMORY BANK</button>
+    </div>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <div class="brand" id="brandArea">
+        <div class="logo-container" id="logoContainer">
+            <svg class="logo-svg" viewBox="0 0 100 100">
+                <path d="M50 5 L95 25 L95 75 L50 95 L5 75 L5 25 Z" />
+                <circle cx="50" cy="50" r="20" stroke-width="1" />
+                <circle cx="50" cy="50" r="10" stroke-width="1" />
+                <circle cx="50" cy="50" r="4" fill="#00e5ff" stroke="none" />
+                <path d="M50 5 L50 20 M50 80 L50 95 M5 25 L20 35 M80 35 L95 25" stroke-width="1" opacity="0.5"/>
+            </svg>
+        </div>
+        <div class="brand-text" style="flex:1">
+            <h2 style="font-family:var(--font-mono); font-size:1.1rem; color:#e0e6ed; margin:0">CAMSAI</h2>
+            <span style="font-size:0.65rem; color:var(--cyan); font-family:var(--font-mono)">v67.36 // GEMMA CORE</span>
+        </div>
+        <div class="toggle-btn" id="sidebarToggle" onclick="APP.toggleSidebar()">[<]</div>
+    </div>
+    
+    <div class="status-bar">
+        <span id="statusIndicator">STANDBY</span>
+        <div class="cooldown-bar" id="cooldownBar">⏳ RETRY <span id="cdTimer">5</span>s</div>
+        <span id="userTag" class="user-tag guest">GUEST</span>
+    </div>
+
+    <div class="music-player">
+        <div class="music-title">
+            <span class="sec-icon" style="display:none">🎙️</span>
+            <span class="sec-txt">🎙️ AUDIO SUITE</span> 
+            
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button id="voiceToggle" class="voice-toggle-btn" onclick="VOICE.toggle()">VOICE: OFF</button>
+                <span id="musicState" class="sec-txt" style="opacity:0.5; display:flex; align-items:center;">OFF</span>
+            </div>
+        </div>
+        
+        <select id="genreSelect" class="genre-select" onchange="MUSIC.loadGenre()">
+            <option value="kpop">GENRE: 2026 K-POP HITS</option>
+            <option value="pop">GENRE: MODERN POP ICONS</option>
+            <option value="cyber">GENRE: CYBER / TECH</option>
+        </select>
+        <div class="track-controls" id="trackButtons"></div>
+        <div class="volume-control">
+            <span>VOL</span>
+            <input type="range" min="0" max="1" step="0.1" value="0.3" oninput="MUSIC.setVolume(this.value)">
+        </div>
+        <audio id="bgmPlayer" loop crossorigin="anonymous"></audio>
+    </div>
+
+    <div class="section-header">
+        <span class="sec-icon" style="display:none" onclick="SESS.create()">🗂️</span>
+        <span class="sec-txt" id="listTitle">SESSIONS</span>
+        <button class="sec-btn" style="background:none; border:none; color:var(--cyan); cursor:pointer; transition:0.2s;" onmouseover="this.style.textShadow='0 0 5px var(--cyan)'" onmouseout="this.style.textShadow='none'" onclick="SESS.create()">+</button>
+    </div>
+    <div class="list-wrap" id="sessionList" style="flex:2; border-bottom:1px solid #222"></div>
+    
+    <div class="section-header">
+        <span class="sec-icon" style="display:none" onclick="FS.mount()">💽</span>
+        <span class="sec-txt">LOCAL MOUNTS</span>
+        <button class="sec-btn" style="background:none; border:none; color:var(--cyan); cursor:pointer; transition:0.2s;" onmouseover="this.style.textShadow='0 0 5px var(--cyan)'" onmouseout="this.style.textShadow='none'" onclick="FS.mount()">+</button>
+    </div>
+    <div class="list-wrap" id="driveList" style="flex:1;"></div>
+
+    <div class="controls">
+        <select id="teachingMode" class="genre-select" style="grid-column: span 2; margin-bottom: 2px; text-align:center; font-weight:bold; border-color:#333; border-radius:3px;" onchange="APP.addSystem('TEACHING MODE UPDATED: ' + this.options[this.selectedIndex].text)">
+            <option value="direct">MODE: DIRECT (Default)</option>
+            <option value="socratic">MODE: SOCRATIC (Mentor)</option>
+        </select>
+        
+        <button class="ctl-btn" id="gameBtn" onclick="APP.launchGame()"><span class="btn-icon">👾</span> <span class="btn-txt">FATAL ERROR</span></button>
+        <button class="ctl-btn" id="engineBtn" onclick="APP.toggleEngine()"><span class="btn-icon">⚡</span> <span class="btn-txt">CODING MODE</span></button>
+        
+        <button class="ctl-btn" id="autoBtn" onclick="AUTO.toggle()"><span class="btn-icon">⚙️</span> <span class="btn-txt">AUTO-LOOP</span></button>
+        <button class="ctl-btn" onclick="APP.exportChat()"><span class="btn-icon">💾</span> <span class="btn-txt">SAVE CHAT</span></button>
+        
+        <button class="ctl-btn" onclick="document.getElementById('settingsModal').style.display='flex'"><span class="btn-icon">⚙️</span> <span class="btn-txt">SETTINGS</span></button>
+        <button class="ctl-btn danger" onclick="AUTH.logout()"><span class="btn-icon">🚪</span> <span class="btn-txt">LOGOUT</span></button>
+    </div>
+</div>
+
+<div id="highlightTooltip" style="display:none; position:fixed; z-index:9999; background:rgba(0,0,0,0.9); border:1px solid var(--cyan); padding:6px; border-radius:6px; gap:8px; box-shadow:0 0 15px rgba(0,229,255,0.4); backdrop-filter:blur(4px); align-items:center;">
+    <button class="prompt-btn" style="padding:4px 10px; font-size:0.75rem; border-color:var(--cyan); color:var(--cyan);" onclick="APP.highlightAction('explain')">❓ Explain</button>
+    <button class="prompt-btn" style="padding:4px 10px; font-size:0.75rem; border-color:var(--pink); color:var(--pink);" onclick="APP.highlightAction('read')">🔊 Read</button>
+</div>
+
+<div class="main">
+    <div class="chat-log" id="log"></div>
+    
+    <div class="input-area">
+        <div id="quickPrompts" style="display:flex; gap:10px; flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px;">
+            <button class="prompt-btn" onclick="document.getElementById('chatInput').value='I want to brainstorm a game mechanic for my project.'; APP.send()">👾 Brainstorm Game</button>
+            <button class="prompt-btn" onclick="document.getElementById('chatInput').value='I need help debugging this code:\n\n'; document.getElementById('chatInput').focus()">🐛 Debug Code</button>
+            <button class="prompt-btn" onclick="document.getElementById('chatInput').value='Explain a complex coding concept simply.'; APP.send()">🧠 Explain Concept</button>
+        </div>
+
+        <div id="typingControls" style="display:none; gap:10px; padding-bottom:2px;">
+            <button class="ctl-btn" onclick="APP.skipTyping=true" style="padding:4px 10px; font-size:0.7rem; background:#111; color:var(--cyan); border:1px solid var(--cyan); border-radius:4px; cursor:pointer; font-weight:bold; box-shadow: 0 0 5px var(--cyan-dim);">⏭️ SKIP</button>
+            <button class="ctl-btn danger" onclick="APP.stopTyping=true" style="padding:4px 10px; font-size:0.7rem; background:#111; color:var(--red); border:1px solid var(--red); border-radius:4px; cursor:pointer; font-weight:bold; box-shadow: 0 0 5px var(--red-dim);">⏹️ STOP</button>
+        </div>
+        
+        <div class="input-row">
+            <label class="attach-btn" for="fileInput" title="Attach Image">📎</label>
+            <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="APP.attachImage(event)">
+            
+            <div id="imagePreviewContainer" style="display:none; position:absolute; bottom:55px; left:0; background:#0a0a0a; border:1px solid var(--cyan); padding:5px; border-radius:6px; box-shadow: 0 0 15px rgba(0,229,255,0.2); z-index:10;">
+                <img id="imagePreview" src="" style="max-height:80px; border-radius:4px;">
+                <div onclick="APP.removeImage()" style="position:absolute; top:-8px; right:-8px; background:var(--red); color:#fff; border-radius:50%; width:20px; height:20px; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-weight:bold; border:1px solid #000;">✖</div>
+            </div>
+
+            <textarea id="chatInput" placeholder="Initialize inquiry..." onkeydown="if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); APP.send(); }"></textarea>
+            <button class="send-btn" onclick="APP.send()">></button>
+        </div>
+    </div>
+</div>
+
+<div id="sandboxOverlay" style="display:none; position:fixed; inset:0; z-index:9999; background:#000; flex-direction:column;">
+    <div style="padding:10px 20px; background:#050505; border-bottom:2px solid var(--green); display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:var(--green); font-family:var(--font-mono); font-weight:bold; letter-spacing: 2px;">ARTIFACT // LIVE CODE PREVIEW</span>
+        <button onclick="document.getElementById('sandboxOverlay').style.display='none'; document.getElementById('sandboxFrame').srcdoc=''" style="background:transparent; color:var(--green); border:1px solid var(--green); padding:5px 15px; cursor:pointer; font-family:var(--font-mono); font-weight:bold; transition:0.2s;" onmouseover="this.style.background='var(--green)'; this.style.color='#000'" onmouseout="this.style.background='transparent'; this.style.color='var(--green)'">[X] CLOSE PREVIEW</button>
+    </div>
+    <iframe id="sandboxFrame" style="flex:1; width:100%; border:none; background:#fff;"></iframe>
+</div>
+
+<div id="fatalErrorOverlay" style="display:none; position:fixed; inset:0; z-index:9999; background:#000; flex-direction:column;">
+    <div style="padding:10px 20px; background:#050505; border-bottom:2px solid #ff0055; display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:#ff0055; font-family:var(--font-mono); font-weight:bold; letter-spacing: 2px;">FATAL ERROR // RUNTIME ENVIRONMENT</span>
+        <button onclick="document.getElementById('fatalErrorOverlay').style.display='none'; document.getElementById('fatalErrorFrame').srcdoc=''" style="background:transparent; color:#ff0055; border:1px solid #ff0055; padding:5px 15px; cursor:pointer; font-family:var(--font-mono); font-weight:bold; transition:0.2s;" onmouseover="this.style.background='#ff0055'; this.style.color='#000'" onmouseout="this.style.background='transparent'; this.style.color='#ff0055'">[X] TERMINATE CONNECTION</button>
+    </div>
+    <iframe id="fatalErrorFrame" style="flex:1; width:100%; border:none; background:#050505;"></iframe>
+</div>
+
+<template id="fatal-error-code">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FATAL ERROR: v9.4 AUDIO ENGINEER</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+  body {
+    margin: 0; background: #050505; color: #00ffff;
+    font-family: 'VT323', monospace; text-align: center;
+    overflow: hidden; user-select: none;
+    display: flex; justify-content: center; align-items: center; height: 100vh;
+  }
+
+  /* --- INTERFACE --- */
+  #interface-container {
+    position: relative; display: flex; flex-direction: row;
+    width: 1100px; height: 450px;
+    border: 4px solid #333; box-shadow: 0 0 20px #00ffff; background: #000;
+  }
+  #game-wrapper {
+    position: relative; width: 800px; height: 100%;
+    border-right: 4px solid #333; overflow: hidden;
+  }
+  canvas { display: block; background: #111; width: 100%; height: 100%; }
+
+  /* --- SIDEBAR --- */
+  #console-sidebar {
+    width: 300px; height: 100%; background: #000;
+    display: flex; flex-direction: column; padding: 10px;
+    box-sizing: border-box; text-align: left; z-index: 1;
+  }
+  #console-area {
+    width: 100%; flex-grow: 1; overflow-y: auto;
+    border-bottom: 2px solid #00ffff; margin-bottom: 10px; font-size: 16px;
+  }
+  #console-area::-webkit-scrollbar { width: 8px; }
+  #console-area::-webkit-scrollbar-track { background: #111; }
+  #console-area::-webkit-scrollbar-thumb { background: #00ffff; }
+  #console-input {
+    background: transparent; border: none; color: white;
+    font-family: 'VT323', monospace; font-size: 18px; width: 100%; outline: none;
+  }
+
+  /* --- OVERLAYS --- */
+  .overlay-screen {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(5, 5, 5, 0.98);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 100;
+  }
+  .hidden { display: none !important; }
+  
+  h1 { font-size: 60px; margin: 0; text-shadow: 4px 4px #ff0055; animation: glitchText 2s infinite; }
+  h2 { color: #ffff00; margin-bottom: 15px; }
+
+  .btn {
+    background: transparent; border: 2px solid #00ffff; color: #00ffff;
+    font-family: 'VT323', monospace; font-size: 24px; padding: 5px 30px; margin: 5px;
+    cursor: pointer; transition: 0.2s; width: 250px; pointer-events: auto;
+  }
+  .btn:hover { background: #00ffff; color: #000; box-shadow: 0 0 15px #00ffff; }
+
+  /* --- AUDIO SLIDERS --- */
+  .slider-container {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 300px; margin: 10px 0; font-size: 22px; color: #fff;
+  }
+  input[type=range] {
+      -webkit-appearance: none; width: 180px; background: transparent;
+  }
+  input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; height: 20px; width: 10px; background: #00ffff;
+      cursor: pointer; margin-top: -8px; box-shadow: 0 0 5px #fff;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+      width: 100%; height: 4px; background: #333; border: 1px solid #555;
+  }
+
+  /* --- GAME UI ELEMENTS --- */
+  .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left;
+      font-size: 18px; color: #fff; margin-bottom: 20px; border: 1px solid #333;
+      padding: 15px; background: #111; width: 500px;
+  }
+  .stat-label { color: #888; }
+  .stat-val { color: #00ff41; font-weight: bold; text-align: right; }
+
+  .tutorial-box {
+      width: 750px; text-align: left; font-size: 16px; color: #ddd; line-height: 1.4;
+      border: 1px solid #00ffff; padding: 20px; background: rgba(0, 20, 0, 0.8);
+      margin-bottom: 15px; height: 320px; overflow-y: auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  .tut-column { display: flex; flex-direction: column; }
+  .tut-header { color: #ffff00; font-weight: bold; margin-top: 10px; display:block; border-bottom: 1px solid #333; margin-bottom: 5px; font-size: 18px; }
+  .tut-item { margin-bottom: 8px; }
+  .key-bind { color: #00ffff; font-weight: bold; }
+  
+  #stats-display { position: absolute; top: 10px; right: 10px; color: #00ff41; font-size: 20px; z-index: 25; }
+  #combo-display { position: absolute; top: 40px; right: 10px; color: #ffff00; font-size: 24px; z-index: 25; font-weight: bold; display: none; }
+  #admin-indicator { position: absolute; top: 10px; left: 10px; color: #ff0000; font-weight: bold; font-size: 16px; display: none; z-index: 30; animation: blink 1s infinite; }
+
+  .log-msg { margin: 2px 0; opacity: 0.9; border-bottom: 1px solid #111; min-height: 20px; }
+  .sys { color: #ffff00; } .err { color: #ff0055; } .root { color: #00ff41; }
+  .buff { color: #00ffff; font-weight: bold; } .admin { color: #ff0000; font-weight: bold; text-shadow: 0 0 5px red; }
+  .player-cmd { color: #0088ff; font-weight: bold; font-style: italic; }
+
+  /* ANIMATIONS */
+  @keyframes glitchText {
+    0% { transform: translate(0); } 20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(-2px, -2px); } 60% { transform: translate(2px, 2px); }
+    80% { transform: translate(2px, -2px); } 100% { transform: translate(0); }
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .shake { animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake { 10%, 90% { transform: translate3d(-2px, -1px, 0); } 20%, 80% { transform: translate3d(2px, 2px, 0); } 30%, 50%, 70% { transform: translate3d(-4px, -4px, 0); } 40%, 60% { transform: translate3d(4px, 4px, 0); } }
+  .scanlines {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+    background-size: 100% 4px; pointer-events: none; z-index: 10;
+  }
+  
+  /* LOADING SPECIFIC */
+  #cutscene-overlay { background: #000; z-index: 200; padding: 0; text-align: center; }
+  .boot-line { color: #00ff41; font-size: 24px; text-shadow: 0 0 5px #00ff41; margin-bottom: 10px; font-family: 'VT323', monospace; }
+  .error-window { width: 400px; height: 200px; background: #000; border: 2px solid #ff0055; box-shadow: 15px 15px 0px #220000; display: flex; flex-direction: column; animation: popIn 0.1s; z-index: 300; }
+  .error-header { background: #ff0055; color: #fff; padding: 5px; font-weight: bold; text-align: left; padding-left: 10px; }
+  .error-content { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #ff0055; }
+  .error-title { font-size: 40px; margin: 0; text-shadow: 2px 2px #fff; }
+  .studio-logo { font-size: 50px; color: #00ffff; text-shadow: 0 0 20px #00ffff; animation: fadeIn 2s; }
+  .presents-text { font-size: 24px; color: #fff; margin-top: 10px; letter-spacing: 5px; animation: fadeIn 3s; }
+  @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+</style>
+</head>
+
+<body>
+
+<div id="interface-container">
+  <div id="game-wrapper">
+    <div id="stats-display">STREAK: <span id="streak-hud">0</span> | GLITCH: <span id="glitch-hud">0%</span></div>
+    <div id="combo-display"><span id="combo-count">0</span> HITS</div>
+    <div id="admin-indicator">[ ROOT ACCESS ]</div>
+
+    <div id="cutscene-overlay" class="overlay-screen">
+      <div id="boot-log" class="boot-line"></div>
+    </div>
+
+    <div id="main-menu" class="overlay-screen hidden">
+      <h1>FATAL ERROR</h1>
+      <div style="color:#ff0055; letter-spacing: 4px; margin-bottom: 20px;">v9.4 AUDIO ENGINEER</div>
+      <button class="btn" onmouseenter="sfx.hover()" onclick="initGameAndAudio()">INITIALIZE (PLAY)</button>
+      <button class="btn" onmouseenter="sfx.hover()" onclick="switchScreen('tutorial-menu')">DATABASE (FULL)</button>
+      <button class="btn" onmouseenter="sfx.hover()" onclick="showStats()">PLAYER STATS</button>
+      <button class="btn" onmouseenter="sfx.hover()" onclick="switchScreen('options-menu')">SYSTEM CONFIG</button>
+    </div>
+
+    <div id="options-menu" class="overlay-screen hidden">
+      <h2>SYSTEM CONFIGURATION</h2>
+      
+      <div class="slider-container">
+          <span>MASTER VOL</span>
+          <input type="range" min="0" max="100" value="50" oninput="sfx.setVolume('master', this.value)">
+      </div>
+      <div class="slider-container">
+          <span>MUSIC VOL</span>
+          <input type="range" min="0" max="100" value="60" oninput="sfx.setVolume('music', this.value)">
+      </div>
+      <div class="slider-container">
+          <span>SFX VOL</span>
+          <input type="range" min="0" max="100" value="80" oninput="sfx.setVolume('sfx', this.value)">
+      </div>
+
+      <div style="margin-top: 20px; font-size: 14px; color: #888;">RENDERER: CANVAS 2D | AUDIO: WEB AUDIO API</div>
+      
+      <button class="btn" style="margin-top: 20px;" onmouseenter="sfx.hover()" onclick="switchScreen('main-menu')">BACK</button>
+      <button class="btn" style="border-color:red; color:red;" onclick="clearSave()">WIPE DATA</button>
+    </div>
+
+    <div id="tutorial-menu" class="overlay-screen hidden">
+      <h2 style="color:#ffff00">SYSTEM DATABASE</h2>
+      <div class="tutorial-box">
+          <div class="tut-column">
+              <span class="tut-header">/// MOVEMENT & CORE</span>
+              <div class="tut-item"><span class="key-bind">WASD:</span> Standard Movement.</div>
+              <div class="tut-item"><span class="key-bind">W or SPACE:</span> Jump / Double Jump.</div>
+              <div class="tut-item"><span class="key-bind">SHIFT:</span> Phase Dash. Cooldown: 0.75s.</div>
+              
+              <span class="tut-header">/// OFFENSIVE PROTOCOLS</span>
+              <div class="tut-item"><span class="key-bind">L-CLICK:</span> Light Attack. Fast, builds combo chain.</div>
+              <div class="tut-item"><span class="key-bind">R-CLICK:</span> Heavy Attack. High damage, Guard Break.</div>
+              <div class="tut-item"><span class="key-bind">S + R-CLICK:</span> <span style="color:#00ffff; font-weight:bold;">KERNEL PANIC</span>. Expanding Ring AOE.</div>
+          </div>
+          <div class="tut-column">
+              <span class="tut-header">/// WEAPONRY (Q to Swap)</span>
+              <div class="tut-item"><span class="key-bind">KATANA:</span> High melee damage, wide arc. Good for parrying.</div>
+              <div class="tut-item"><span class="key-bind">PISTOL:</span> Ranged chip damage. Light = Single Shot. Heavy = Burst Fire.</div>
+              
+              <span class="tut-header">/// ADVANCED COMBAT</span>
+              <div class="tut-item"><span class="key-bind">HOLD BACK (A/D):</span> Block. Reduces Incoming Dmg by 80%.</div>
+              <div class="tut-item"><span class="key-bind">E (EX MOVE):</span> Costs 25 Meter. Cooldown 1s.</div>
+              <div class="tut-item"><span class="key-bind">Z (ULTIMATE):</span> Overclock. Costs 100 Meter. Restores HP, Boosts Speed/Dmg.</div>
+              
+              <span class="tut-header">/// PASSIVES</span>
+              <div class="tut-item"><span style="color:#00ff41">LIFESTEAL:</span> Heal 15% of all damage dealt.</div>
+              <div class="tut-item"><span style="color:#ffff00">COMBO:</span> +2% Damage per hit (Stacks infinitely).</div>
+          </div>
+      </div>
+      <button class="btn" onmouseenter="sfx.hover()" onclick="switchScreen('main-menu')">BACK</button>
+    </div>
+
+    <div id="stats-menu" class="overlay-screen hidden">
+      <h2>PLAYER'S STATS</h2>
+      <div class="stats-grid">
+          <span class="stat-label">Total Wins:</span> <span class="stat-val" id="stat-wins">0</span>
+          <span class="stat-label">Win/Loss Ratio:</span> <span class="stat-val" id="stat-ratio">0.0</span>
+          <span class="stat-label">Consecutive Streak:</span> <span class="stat-val" id="stat-streak">0</span>
+          <span class="stat-label">Total Losses:</span> <span class="stat-val" style="color:#ff0055" id="stat-losses">0</span>
+          <span class="stat-label">No Hit Wins:</span> <span class="stat-val" style="color:#ffff00" id="stat-nohit">0</span>
+          <span class="stat-label">Terminal Wins:</span> <span class="stat-val" id="stat-term">0</span>
+          <span class="stat-label">Avg Dmg Dealt:</span> <span class="stat-val" id="stat-avg-dealt">0</span>
+          <span class="stat-label">Highest Dmg Dealt:</span> <span class="stat-val" id="stat-high-dealt">0</span>
+          <span class="stat-label">Highest Dmg Taken:</span> <span class="stat-val" style="color:#ff0055" id="stat-high-taken">0</span>
+      </div>
+      <button class="btn" onmouseenter="sfx.hover()" onclick="switchScreen('main-menu')">BACK</button>
+    </div>
+
+    <canvas id="game" width="800" height="450"></canvas>
+    <div class="scanlines"></div>
+  </div>
+
+  <div id="console-sidebar">
+    <div id="console-area" onclick="document.getElementById('console-input').focus()">
+      <div id="logs">
+        <div class="log-msg sys">> BIOS DATE 01/01/2099</div>
+        <div class="log-msg root">> SYSTEM CHECK... OK.</div>
+        <div class="log-msg root">> WAITING FOR INPUT...</div>
+      </div>
+    </div>
+    <div style="display: flex; padding: 5px;">
+      <span style="color:#00ffff;">>_&nbsp;</span>
+      <input type="text" id="console-input" autocomplete="off">
+    </div>
+  </div>
+</div>
+
+<script>
+// ================== AUDIO MIXER ENGINE (UPDATED v9.4) ==================
+const sfx = {
+    ctx: null,
+    masterGain: null,
+    musicGain: null,
+    sfxGain: null,
+    
+    // Sequencer State
+    isPlaying: false,
+    currentTrack: null,
+    tempo: 120,
+    beat: 0,
+    nextNoteTime: 0,
+    timerID: null,
+    
+    // Volume Settings (0-1)
+    vols: { master: 0.5, music: 0.6, sfx: 0.8 },
+
+    init: function() {
+        if (!this.ctx) {
+            window.AudioContext = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioContext();
+            
+            // Create Mixer Nodes
+            this.masterGain = this.ctx.createGain();
+            this.musicGain = this.ctx.createGain();
+            this.sfxGain = this.ctx.createGain();
+
+            // Connect Mixer: Source -> TypeGain -> MasterGain -> Destination
+            this.musicGain.connect(this.masterGain);
+            this.sfxGain.connect(this.masterGain);
+            this.masterGain.connect(this.ctx.destination);
+
+            this.applyVolumes();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    },
+
+    setVolume: function(type, val) {
+        this.vols[type] = val / 100;
+        if(this.ctx) this.applyVolumes();
+    },
+
+    applyVolumes: function() {
+        this.masterGain.gain.setTargetAtTime(this.vols.master, this.ctx.currentTime, 0.1);
+        this.musicGain.gain.setTargetAtTime(this.vols.music, this.ctx.currentTime, 0.1);
+        this.sfxGain.gain.setTargetAtTime(this.vols.sfx, this.ctx.currentTime, 0.1);
+    },
+
+    // --- SYNTHESIZERS ---
+    // Standard Oscillator (Beeps, Tones)
+    osc: function(freq, type, dur, vol = 0.5, slideTo = null, delay = 0, isMusic = false) {
+        if(!this.ctx) return;
+        const start = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, start);
+        if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
+        
+        g.gain.setValueAtTime(vol, start);
+        g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        
+        o.connect(g);
+        g.connect(isMusic ? this.musicGain : this.sfxGain);
+        o.start(start); o.stop(start + dur);
+    },
+
+    // Noise Generator (Explosions, Snares)
+    noise: function(dur, vol, filterType = null, freq = 1000, isMusic = false) {
+        if(!this.ctx) return;
+        const bufSize = this.ctx.sampleRate * dur;
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for(let i=0; i<bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(vol, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + dur);
+
+        if(filterType) {
+            const f = this.ctx.createBiquadFilter();
+            f.type = filterType;
+            f.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            if(filterType === 'lowpass') f.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + dur);
+            src.connect(f); f.connect(g);
+        } else {
+            src.connect(g);
+        }
+        g.connect(isMusic ? this.musicGain : this.sfxGain);
+        src.start();
+    },
+
+    // Kick Drum Synth (Punchy)
+    kick: function(vol = 1.0) {
+        if(!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.frequency.setValueAtTime(150, t);
+        osc.frequency.exponentialRampToValueAtTime(0.01, t + 0.5);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
+        osc.connect(gain); gain.connect(this.musicGain);
+        osc.start(t); osc.stop(t + 0.5);
+    },
+
+    // --- MUSIC SEQUENCER ---
+    playMusic: function(trackName) {
+        if (this.currentTrack === trackName) return;
+        if (this.timerID) clearTimeout(this.timerID);
+        this.currentTrack = trackName;
+        this.beat = 0;
+        this.nextNoteTime = this.ctx.currentTime;
+        this.isPlaying = true;
+        this.scheduler();
+    },
+
+    stopMusic: function() {
+        this.isPlaying = false;
+        this.currentTrack = null;
+        if (this.timerID) clearTimeout(this.timerID);
+    },
+
+    scheduler: function() {
+        if(!this.isPlaying) return;
+        while (this.nextNoteTime < this.ctx.currentTime + 0.1) {
+            this.playBeat(this.currentTrack, this.beat);
+            // Advance beat
+            const secondsPerBeat = 60.0 / this.tempo; 
+            // 16th notes = divide by 4
+            this.nextNoteTime += 0.25 * secondsPerBeat; 
+            this.beat = (this.beat + 1) % 32; // 32 step loop
+        }
+        this.timerID = setTimeout(() => this.scheduler(), 25);
+    },
+
+    playBeat: function(track, step) {
+        // === LOBBY: "ETHEREAL NETWORK" (Requested: God Music as Full Song) ===
+        if (track === 'lobby') {
+            this.tempo = 100; // Moderate pace
+            
+            // Rapid Arpeggio (F Major 7 - God Theme)
+            // Pattern: Root - min3 - 5 - 8
+            const arp = [349, 440, 523, 659, 698, 659, 523, 440];
+            let note = arp[step % 8];
+            if(step % 16 > 8) note *= 0.5; // Octave shift for variation
+            this.osc(note, 'sine', 0.3, 0.15, null, 0, true);
+
+            // Deep Bass Drone (Instrumental feeling)
+            if (step % 16 === 0) this.osc(87.31, 'triangle', 4.0, 0.2, null, 0, true); // F2
+            
+            // Shimmering Highs
+            if (step % 4 === 0) this.noise(0.2, 0.05, 'highpass', 8000, true);
+        }
+
+        // === BOSS / COMBAT TRACKS ===
+        else if (track === 'battle_boss' || track === 'battle_god') {
+            this.tempo = (track === 'battle_god') ? 140 : 125; // Faster for God
+
+            // IMPACTFUL KICK DRUM (Four on the floor)
+            if (step % 4 === 0) this.kick(0.9);
+
+            // Industrial Bass
+            if (step % 4 === 2) {
+                let bassFreq = (track === 'battle_god') ? 43 : 55; // Lower for God
+                this.osc(bassFreq, 'sawtooth', 0.15, 0.4, null, 0, true);
+            }
+
+            // Hi-Hats
+            if (step % 2 === 0) this.noise(0.05, 0.1, 'highpass', 4000, true);
+
+            // Chaotic melody for Boss
+            if (step % 8 === 7) this.osc(880, 'square', 0.1, 0.1, 440, 0, true);
+        }
+
+        // === STANDARD COMBAT ===
+        else if (track === 'battle_1') {
+            this.tempo = 110;
+            if (step % 4 === 0) this.osc(110, 'square', 0.1, 0.2, null, 0, true); // Bass
+            if (step % 8 === 4) this.noise(0.1, 0.2, 'bandpass', 1500, true); // Snare
+            if (step % 16 === 0) this.osc(440, 'triangle', 0.5, 0.1, null, 0, true); // Lead
+        }
+    },
+
+    // --- SFX LIBRARY ---
+    bootHum: function() { 
+        // HDD Spin up sound
+        this.osc(50, 'sawtooth', 3.0, 0.2, 150); 
+        this.noise(3.0, 0.1, 'lowpass', 200); 
+    },
+    bootBeep: function() { this.osc(800, 'square', 0.1, 0.2); },
+    
+    death: function() {
+        this.stopMusic();
+        this.osc(300, 'sawtooth', 2.0, 0.4, 10);
+        this.noise(2.0, 0.5, 'lowpass', 2000);
+    },
+
+    keystroke: function() {
+        if(!this.ctx) return;
+        let detune = (Math.random() - 0.5) * 200;
+        this.noise(0.03, 0.1, 'highpass', 2000);
+        this.osc(800 + detune, 'sine', 0.03, 0.05);
+    },
+    
+    type: function(cat) {
+        if(!this.ctx) return;
+        if (cat === 'err') this.osc(150, 'sawtooth', 0.05, 0.1); 
+        else if (cat === 'admin' || cat === 'root' || cat === 'buff') {
+            this.osc(1200, 'sine', 0.05, 0.1);
+            setTimeout(() => this.osc(1800, 'sine', 0.05, 0.08), 30);
+        } else if (cat === 'player-cmd') this.noise(0.02, 0.1, 'bandpass', 1000);
+        else this.osc(800, 'square', 0.02, 0.05); 
+    },
+
+    hover: function() { this.osc(1200, 'sine', 0.05, 0.05); },
+    menuBlip: function() { 
+        this.osc(800, 'sine', 0.1, 0.3); 
+        setTimeout(() => this.osc(1200, 'sine', 0.1, 0.2), 50);
+    },
+    jump: function() { this.osc(150, 'square', 0.2, 0.3, 400); },
+    doubleJump: function() { this.osc(600, 'sine', 0.25, 0.3, 1200); this.osc(800, 'sawtooth', 0.1, 0.1, 1500); },
+    dash: function() { this.noise(0.3, 0.4, 'bandpass', 600); },
+    attackLight: function() { this.noise(0.15, 0.4, 'bandpass', 1200); },
+    attackHeavy: function() { this.osc(100, 'sawtooth', 0.3, 0.4, 50); this.noise(0.3, 0.3, 'lowpass', 800); },
+    shot: function() { this.osc(800, 'square', 0.15, 0.25, 100); this.osc(1200, 'sawtooth', 0.1, 0.2, 50); },
+    hit: function() { this.noise(0.1, 0.5); this.osc(100, 'sawtooth', 0.1, 0.3, 50); },
+    block: function() { this.osc(300, 'square', 0.1, 0.4); this.osc(305, 'square', 0.1, 0.4); },
+    explosion: function() { this.osc(60, 'sawtooth', 0.8, 0.6, 10); this.noise(0.6, 0.6, 'lowpass', 1000); },
+    win: function() {
+        let notes = [440, 554, 659, 880];
+        notes.forEach((n, i) => setTimeout(() => this.osc(n, 'square', 0.3, 0.3), i*100));
+        setTimeout(() => this.osc(440, 'triangle', 1.0, 0.3), 400);
+    }
+};
+
+// ================== CORE SETUP ==================
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const consoleLogs = document.getElementById("logs");
+const consoleArea = document.getElementById("console-area");
+const consoleInput = document.getElementById("console-input");
+const streakHud = document.getElementById("streak-hud");
+const glitchHud = document.getElementById("glitch-hud");
+const comboHud = document.getElementById("combo-display");
+const comboCount = document.getElementById("combo-count");
+const gameWrapper = document.getElementById("game-wrapper");
+
+let gameState = 'boot'; 
+let keys = {};
+let adminMode = false;
+let testerMode = false;
+let awaitingPassword = false;
+let drawHitboxes = false;
+let showUI = true;
+let glitchFrozen = false; 
+
+// ================== PROGRESSION FLAGS ==================
+const BOSS_THRESHOLD = 3;
+const GOD_THRESHOLD = 10;
+let systemOverwrite = false; 
+let lagPulseActive = false; 
+
+// ================== SMART LOGGING ==================
+let logQueue = [];
+let isLogProcessing = false;
+let recentLogs = new Set();
+
+function log(msg, type = "") {
+    if (recentLogs.has(msg)) return;
+    recentLogs.add(msg);
+    setTimeout(() => recentLogs.delete(msg), 1500); 
+
+    logQueue.push({msg, type});
+    if (!isLogProcessing) processLogs();
+}
+
+function processLogs() {
+    if (logQueue.length === 0) { isLogProcessing = false; return; }
+    isLogProcessing = true;
+    const item = logQueue.shift();
+    const div = document.createElement("div"); 
+    div.className = "log-msg " + item.type; 
+    consoleLogs.appendChild(div); 
+    
+    let fullText = "> " + item.msg;
+    let i = 0;
+    let speed = 15; 
+
+    function typeChar() {
+        if (i < fullText.length) {
+            div.textContent += fullText.charAt(i);
+            consoleArea.scrollTop = consoleArea.scrollHeight;
+            if (i % 2 === 0) sfx.type(item.type);
+            i++;
+            setTimeout(typeChar, speed);
+        } else { setTimeout(processLogs, 500); }
+    }
+    typeChar();
+}
+
+// ================== SAVE SYSTEM ==================
+const saveSystem = {
+    data: { color: "#00ffff", wins: 0, losses: 0, winStreak: 0, noHitWins: 0, terminalWins: 0, totalRounds: 0, totalDmgDealt: 0, maxDmgDealt: 0, maxDmgTaken: 0, totalDmgTaken: 0 },
+    load: function() {
+        try {
+            const stored = localStorage.getItem("fatalErrorData_v9");
+            if (stored) {
+                this.data = JSON.parse(stored);
+                player.customColor = this.data.color;
+                player.color = this.data.color;
+                streakHud.innerText = this.data.winStreak;
+                if(!this.data.maxDmgDealt) this.data.maxDmgDealt = 0;
+                if(!this.data.maxDmgTaken) this.data.maxDmgTaken = 0;
+            }
+        } catch(e) {}
+    },
+    save: function() {
+        this.data.color = player.customColor;
+        localStorage.setItem("fatalErrorData_v9", JSON.stringify(this.data));
+        streakHud.innerText = this.data.winStreak;
+    },
+    recordGame: function(isWin) {
+        if (adminMode || testerMode) return; 
+        this.data.totalRounds++;
+        this.data.totalDmgDealt += roundStats.dmgDealt;
+        this.data.totalDmgTaken += roundStats.dmgTaken;
+        if (roundStats.dmgDealt > this.data.maxDmgDealt) this.data.maxDmgDealt = roundStats.dmgDealt;
+        if (roundStats.dmgTaken > this.data.maxDmgTaken) this.data.maxDmgTaken = roundStats.dmgTaken;
+        if (isWin) {
+            this.data.wins++; this.data.winStreak++;
+            if (roundStats.dmgTaken === 0) this.data.noHitWins++;
+            if (roundStats.usedTerminal) this.data.terminalWins++;
+        } else { this.data.losses++; this.data.winStreak = 0; }
+        this.save();
+    },
+    wipe: function() { localStorage.removeItem("fatalErrorData_v9"); location.reload(); }
+};
+
+let roundStats = { dmgDealt: 0, dmgTaken: 0, usedTerminal: false };
+
+// ================== INPUT & JUMP LOGIC ==================
+consoleInput.addEventListener("input", () => sfx.keystroke());
+
+window.addEventListener("keydown", e => {
+    if(document.activeElement !== consoleInput) keys[e.key.toLowerCase()] = true;
+    
+    if ((e.key.toLowerCase() === 'w' || e.key === ' ') && gameState === 'playing' && document.activeElement !== consoleInput) {
+        if (player.onGround) {
+            player.vy = player.jumpForce; player.onGround = false; player.jumpCount = 1; sfx.jump();
+            spawnParticles(player.x, player.y+player.h, "#fff", 5);
+        } else if (player.jumpCount < 2) {
+            player.vy = player.jumpForce * 0.9; player.jumpCount = 2; sfx.doubleJump();
+            spawnParticles(player.x, player.y+player.h, "#00ffff", 8);
+        }
+    }
+
+    if (gameState === 'win' || gameState === 'lose') {
+        if (e.key.toLowerCase() === 'r') switchScreen('main-menu'); 
+        if (e.key === ' ' && gameState === 'win') nextRound(); 
+    }
+    if (e.key === "Enter" && document.activeElement === consoleInput) {
+        processCommand(consoleInput.value); consoleInput.value = "";
+    }
+});
+window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+canvas.addEventListener("mousedown", e => {
+    if (gameState === 'playing') {
+        if (e.button === 0) handleInput(player, "light");
+        if (e.button === 2) handleInput(player, "heavy");
+    }
+});
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+// ================== VARIABLES ==================
+let gravity = 0.6;
+const groundY = 410; 
+let glitch = 0;
+let frameCount = 0;
+let difficultyLevel = 1;
+let projectiles = [];
+let particles = [];
+let effects = [];
+
+let fpsInterval = 1000 / 60;
+let now, then = Date.now(), elapsed;
+
+const createChar = (x, color, name) => ({
+    x: x, y: 300, w: 40, h: 60,
+    vx: 0, vy: 0,
+    hp: 15000, maxHp: 15000, 
+    onGround: false, facing: 1, name: name,
+    jumpCount: 0, 
+    attackCooldown: 0, windup: 0, hitstun: 0, invuln: 0,
+    comboStep: 0, comboTimer: 0,
+    weapon: 'katana', switchCooldown: 0,
+    overclockTimer: 0, instinctActive: false,
+    lagTimer: 0, silenceTimer: 0, dashTimer: 0, dashCooldown: 0, exCooldown: 0, 
+    dmgBuff: 1, godMode: false, noclip: false, aiPaused: false,
+    baseSpeed: 5, jumpForce: -12, ghosts: [], attackBox: null,
+    color: color, customColor: color, isBlocking: false,
+    isBoss: false, isGod: false,
+    hits: 0, lastHitTime: 0 
+});
+
+const player = createChar(100, "#00ffff", "Catalyst");
+const enemy = createChar(600, "#ff0055", "Glitch Proxy");
+
+// ================== CINEMATIC BOOT ==================
+const bootLines = ["LOADING KERNEL...", "MOUNTING AUDIO DRIVERS...", "GENERATING WAVEFORMS...", "INITIALIZING COMBAT UI...", "WELCOME USER."];
+let bootIndex = 0;
+
+function runBootSequence() {
+    const logDiv = document.getElementById("boot-log");
+    const overlay = document.getElementById("cutscene-overlay");
+    sfx.init(); // Init Audio Context
+    
+    if (bootIndex === 0) sfx.bootHum(); // Start Engine Sound
+
+    if (bootIndex < bootLines.length) {
+        logDiv.innerHTML += bootLines[bootIndex] + "<br>";
+        sfx.type('sys'); 
+        bootIndex++; 
+        setTimeout(runBootSequence, 400);
+    } 
+    else if (bootIndex === bootLines.length) {
+        setTimeout(() => {
+            bootIndex++;
+            logDiv.innerHTML = "";
+            let studio = document.createElement("div"); studio.className = "studio-logo"; studio.innerText = "CATALYST STUDIOS";
+            let presents = document.createElement("div"); presents.className = "presents-text"; presents.innerText = "PRESENTS";
+            overlay.appendChild(studio); overlay.appendChild(presents);
+            sfx.explosion(); 
+            runBootSequence();
+        }, 1000);
+    }
+    else if (bootIndex === bootLines.length + 1) {
+        setTimeout(() => {
+            bootIndex++;
+            overlay.innerHTML = ""; 
+            let win = document.createElement("div"); win.className = "error-window";
+            let header = document.createElement("div"); header.className = "error-header"; header.innerText = "X SYSTEM CRASH";
+            let content = document.createElement("div"); content.className = "error-content";
+            let title = document.createElement("h2"); title.className = "error-title"; title.innerText = "FATAL ERROR";
+            let sub = document.createElement("div"); sub.innerText = "v9.4 Audio Engineer";
+            content.appendChild(title); content.appendChild(sub);
+            win.appendChild(header); win.appendChild(content);
+            overlay.appendChild(win);
+            shakeScreen(); sfx.hit();
+            runBootSequence();
+        }, 2000);
+    }
+    else {
+        setTimeout(() => {
+            overlay.classList.add("hidden");
+            document.getElementById("main-menu").classList.remove("hidden");
+            gameState = 'menu';
+            sfx.playMusic('lobby'); // START LOBBY MUSIC
+        }, 1500);
+    }
+}
+
+// ================== GAME LOGIC ==================
+function switchScreen(screenId) {
+    sfx.menuBlip();
+    document.querySelectorAll('.overlay-screen').forEach(el => el.classList.add('hidden'));
+    if(screenId) {
+        document.getElementById(screenId).classList.remove('hidden');
+        gameState = (screenId === 'main-menu') ? 'menu' : 'paused';
+        if (screenId === 'main-menu') sfx.playMusic('lobby'); 
+    }
+}
+
+function initGameAndAudio() {
+    sfx.init(); 
+    startGame();
+}
+
+function startGame() {
+    switchScreen(null); 
+    roundStats = { dmgDealt: 0, dmgTaken: 0, usedTerminal: false };
+    player.hp = 15000; player.maxHp = 15000;
+    player.x = 100; player.y = 300; player.vx = 0; player.vy = 0;
+    player.w = 40; player.h = 60; player.color = player.customColor;
+    player.dashTimer = 0; player.dashCooldown = 0; player.exCooldown = 0;
+    player.lagTimer = 0; player.silenceTimer = 0;
+    player.weapon = 'katana'; player.overclockTimer = 0; player.instinctActive = false;
+    player.dmgBuff = 1; player.ghosts = []; player.hits = 0;
+    enemy.hp = 25000; enemy.maxHp = 25000; 
+    enemy.x = 600; enemy.y = 300; enemy.vx = 0; enemy.vy = 0;
+    enemy.w = 40; enemy.h = 60; enemy.ghosts = [];
+    glitch = 0; glitchFrozen = false; projectiles = []; particles = []; effects = [];
+    systemOverwrite = false; lagPulseActive = false;
+    keys = {};
+    setDifficulty();
+    gameState = 'playing';
+    log("SYSTEM ONLINE. FIGHT STARTED.", "sys");
+}
+
+function nextRound() {
+    player.hp = Math.min(player.hp + 5000, player.maxHp);
+    enemy.x = 600; enemy.y = 300;
+    player.x = 100; player.y = 300;
+    glitch = 0; systemOverwrite = false; gameState = 'playing'; keys = {}; 
+    setDifficulty(); 
+    log("NEXT ROUND. ENEMY BUFFED.", "sys");
+}
+
+function setDifficulty() {
+    let streak = saveSystem.data.winStreak;
+    
+    if (streak >= GOD_THRESHOLD) {
+        enemy.name = "FATAL EXCEPTION // OMEGA";
+        enemy.maxHp = 100000 + ((streak - 10) * 10000); 
+        enemy.w = 70; enemy.h = 100; enemy.isBoss = true; enemy.isGod = true;
+        enemy.color = "#ffffff"; difficultyLevel = 5;
+        log(">>> CRITICAL THREAT: GOD MODE ACTIVE <<<", "admin");
+        sfx.playMusic('battle_god');
+    }
+    else if (streak >= BOSS_THRESHOLD) {
+        enemy.name = "SYSTEM ERROR // GLITCH";
+        enemy.maxHp = 45000 + ((streak - 3) * 5000); 
+        enemy.w = 60; enemy.h = 90; enemy.isBoss = true; enemy.isGod = false;
+        enemy.color = "#ff0000"; difficultyLevel = 3;
+        log(">>> WARNING: ANOMALY DETECTED <<<", "err");
+        sfx.playMusic('battle_boss');
+    }
+    else {
+        enemy.name = "Glitch Proxy v" + (1 + streak * 0.1).toFixed(1);
+        enemy.maxHp = 15000 + (streak * 2000); 
+        enemy.w = 40; enemy.h = 60; enemy.isBoss = false; enemy.isGod = false;
+        enemy.color = "#ff0055"; difficultyLevel = 1;
+        sfx.playMusic('battle_1');
+    }
+    enemy.hp = enemy.maxHp;
+}
+
+function showStats() {
+    saveSystem.load(); switchScreen('stats-menu');
+    let d = saveSystem.data;
+    let avgDealt = d.totalRounds > 0 ? (d.totalDmgDealt / d.totalRounds).toFixed(0) : 0;
+    let ratio = d.losses > 0 ? (d.wins / d.losses).toFixed(2) : d.wins;
+    document.getElementById("stat-wins").innerText = d.wins;
+    document.getElementById("stat-ratio").innerText = ratio;
+    document.getElementById("stat-streak").innerText = d.winStreak;
+    document.getElementById("stat-losses").innerText = d.losses;
+    document.getElementById("stat-nohit").innerText = d.noHitWins;
+    document.getElementById("stat-term").innerText = d.terminalWins;
+    document.getElementById("stat-avg-dealt").innerText = avgDealt;
+    document.getElementById("stat-high-dealt").innerText = d.maxDmgDealt || 0;
+    document.getElementById("stat-high-taken").innerText = d.maxDmgTaken || 0;
+}
+
+function clearSave() { if(confirm("Delete all data?")) saveSystem.wipe(); }
+function shakeScreen() { gameWrapper.classList.add("shake"); setTimeout(() => gameWrapper.classList.remove("shake"), 300); }
+
+// ================== COMMANDS ==================
+function processCommand(cmd) {
+    cmd = cmd.toLowerCase().trim();
+    
+    if (cmd === "/reset") { startGame(); log("ROUND RESET.", "sys"); return; }
+    if (cmd === "/restart") { location.reload(); return; }
+    if (cmd.startsWith("/streak ")) { let n = parseInt(cmd.split(" ")[1]); saveSystem.data.winStreak = n; streakHud.innerText = n; saveSystem.save(); log(`STREAK SET: ${n}`, "sys"); return; }
+    if (cmd === "/test over") { if (testerMode) { testerMode = false; log("TESTER SESSION ENDED.", "sys"); } else { log("NOT IN TESTER MODE.", "err"); } return; }
+    if (cmd === "/admin") { if (adminMode) { adminMode = false; testerMode = false; document.getElementById("admin-indicator").style.display = "none"; log("LOGGED OUT.", "sys"); } else { awaitingPassword = true; log("ENTER ROOT KEY:", "sys"); } return; }
+    if (awaitingPassword) { if (cmd === "159372486") { adminMode = true; testerMode = false; awaitingPassword = false; document.getElementById("admin-indicator").style.display = "block"; log("ACCESS GRANTED.", "admin"); } else { log("DENIED.", "err"); awaitingPassword = false; } return; }
+    if (cmd.startsWith("sudo system_tester;")) { let pass = cmd.split(";")[1]; if (pass && pass.trim() === "000000") { testerMode = true; log("TESTER MODE ACTIVE.", "sys"); } else if (pass && pass.trim() === "159372486") { adminMode = true; testerMode = false; document.getElementById("admin-indicator").style.display = "block"; log("ADMIN OVERRIDE GRANTED.", "admin"); } else { log("INVALID TESTER KEY.", "err"); } return; }
+    if (cmd === "sudo system_override; admin") { if (adminMode) { log("ALREADY ROOT.", "sys"); } else { log("OVERRIDE INITIATED...", "sys"); log("ENTER ROOT KEY:", "admin"); awaitingPassword = true; } return; }
+
+    log(cmd.toUpperCase(), "player-cmd"); 
+
+    if (cmd === "/clear") { document.getElementById("logs").innerHTML = ""; logQueue=[]; log("CONSOLE CLEARED.", "sys"); return; }
+    if (cmd === "/glitch fix") { glitchFrozen = !glitchFrozen; log(`GLITCH FROZEN: ${glitchFrozen}`, "sys"); return; }
+
+    if (adminMode || testerMode) {
+        if (cmd.startsWith("/cmd")) {
+            const sub = cmd.split(" ")[1]; 
+            const playerList = "PLAYER: boost, shield, purge, overclock, color [hex]";
+            const testerList = "TESTER: /fps, /box, /log, /lag, /clean, /ui, /shake_test, /dummy, /self_hit, /part_max, /color_test, /difficulty, /reset_cd, /test over, /hp, /atk, /spd, /grav, /ehp, /espd, /eatk, /estun, /escale, /eai, /etp, /edash, /eheal, /ekill, /clear, /glitch fix, /vamp, /moon, /heavy, /sprint, /tank";
+            const adminList  = "ADMIN: /god, /heal, /kill, /onehit, /noclip, /smite, /fill, /drain, /flash, /size, /ghost, /tp, /reset, /restart, /streak [n]";
+
+            if (!sub) { log("--- ALL SYSTEM COMMANDS ---", "sys"); log(playerList, "player-cmd"); log(testerList, "sys"); if (adminMode) log(adminList, "admin"); }
+            else if (sub === "player") log(playerList, "player-cmd");
+            else if (sub === "tester") log(testerList, "sys");
+            else if (sub === "admin") { if (adminMode) log(adminList, "admin"); else log("ACCESS DENIED.", "err"); }
+            return;
+        }
+        if (cmd === "/vamp") { player.lifesteal = !player.lifesteal; log(`LIFESTEAL: ${player.lifesteal}`, "sys"); return; }
+        if (cmd === "/moon") { gravity = 0.3; log("MOON GRAVITY.", "sys"); return; }
+        if (cmd === "/heavy") { gravity = 1.2; log("HEAVY GRAVITY.", "sys"); return; }
+        if (cmd === "/sprint") { player.baseSpeed = 10; log("SPRINT MODE.", "sys"); return; }
+        if (cmd === "/tank") { player.maxHp = 30000; player.hp = 30000; log("TANK MODE.", "sys"); return; }
+        if (cmd === "/box") { drawHitboxes = !drawHitboxes; log(`HITBOXES: ${drawHitboxes}`, "sys"); return; }
+        if (cmd === "/log") { console.log(player, enemy); log("DUMPED TO CONSOLE.", "sys"); return; }
+        if (cmd === "/lag") { let start = Date.now(); while(Date.now() < start + 50); log("LAG SIMULATED.", "sys"); return; }
+        if (cmd === "/clean") { particles = []; projectiles = []; log("CLEANUP DONE.", "sys"); return; }
+        if (cmd === "/ui") { showUI = !showUI; log(`UI HIDDEN: ${!showUI}`, "sys"); return; }
+        if (cmd === "/shake_test") { shakeScreen(); log("SHAKE TRIGGERED.", "sys"); return; }
+        if (cmd === "/dummy") { enemy.aiPaused = !enemy.aiPaused; log(`AI PAUSED: ${enemy.aiPaused}`, "sys"); return; }
+        if (cmd === "/self_hit") { player.hp -= 1000; log("OUCH.", "sys"); return; }
+        if (cmd === "/part_max") { spawnParticles(400, 200, "#fff", 100); log("PARTICLE STRESS.", "sys"); return; }
+        if (cmd === "/color_test") { player.color = `hsl(${Math.random()*360},100%,50%)`; log("COLOR RANDO.", "sys"); return; }
+        if (cmd.startsWith("/fps ")) { fpsInterval = 1000 / parseInt(cmd.split(" ")[1]); log("FPS CAP UPDATED.", "sys"); return; }
+        if (cmd.startsWith("/difficulty ")) { difficultyLevel = parseInt(cmd.split(" ")[1]); log("DIFF SET.", "sys"); return; }
+        if (cmd === "/reset_cd") { player.attackCooldown=0; player.dashCooldown=0; player.exCooldown=0; log("CD RESET.", "sys"); return; }
+        if (cmd.startsWith("/hp ")) { player.hp = parseInt(cmd.split(" ")[1]); log("HP SET.", "sys"); return; }
+        if (cmd.startsWith("/atk ")) { player.dmgBuff = parseFloat(cmd.split(" ")[1]); log("DMG MULT SET.", "sys"); return; }
+        if (cmd.startsWith("/spd ")) { player.baseSpeed = parseInt(cmd.split(" ")[1]); log("SPEED SET.", "sys"); return; }
+        if (cmd.startsWith("/grav ")) { gravity = parseFloat(cmd.split(" ")[1]); log("GRAVITY SET.", "sys"); return; }
+        if (cmd.startsWith("/ehp ")) { enemy.hp = parseInt(cmd.split(" ")[1]); enemy.maxHp = enemy.hp; log("ENEMY HP SET.", "sys"); return; }
+        if (cmd.startsWith("/espd ")) { enemy.baseSpeed = parseInt(cmd.split(" ")[1]); log("ENEMY SPD SET.", "sys"); return; }
+        if (cmd.startsWith("/eatk ")) { enemy.dmgBuff = parseFloat(cmd.split(" ")[1]); log("ENEMY ATK MULT SET.", "sys"); return; }
+        if (cmd.startsWith("/estun ")) { enemy.hitstun = parseInt(cmd.split(" ")[1]); log("ENEMY STUNNED.", "sys"); return; }
+        if (cmd.startsWith("/escale ")) { let s = parseFloat(cmd.split(" ")[1]); enemy.w = 40 * s; enemy.h = 60 * s; log("ENEMY SIZE SET.", "sys"); return; }
+        if (cmd.startsWith("/eai ")) { enemy.aiPaused = (cmd.split(" ")[1] === "0"); log(`ENEMY AI: ${!enemy.aiPaused}`, "sys"); return; }
+        if (cmd === "/etp") { enemy.x = 400; enemy.y = 300; log("ENEMY RESET.", "sys"); return; }
+        if (cmd === "/edash") { enemy.vx = enemy.facing * 20; enemy.dashTimer = 10; log("ENEMY DASH FORCED.", "sys"); return; }
+        if (cmd === "/eheal") { enemy.hp = enemy.maxHp; log("ENEMY HEALED.", "sys"); return; }
+        if (cmd === "/ekill") { enemy.hp = 1; log("ENEMY CRITICAL.", "sys"); return; }
+        if (adminMode) {
+            if (cmd.startsWith("/size ")) { let s = parseFloat(cmd.split(" ")[1]); player.w = 40 * s; player.h = 60 * s; log("SIZE MODIFIED.", "admin"); return; }
+            if (cmd === "/ghost") { player.customColor = (player.customColor === player.color) ? "rgba(0,255,255,0.3)" : "#00ffff"; player.color = player.customColor; log("STEALTH TOGGLED.", "admin"); return; }
+            if (cmd === "/tp enemy") { player.x = enemy.x - (enemy.facing * 50); log("TELEPORTED.", "admin"); return; }
+            if (cmd === "/tp center") { player.x = 400; player.y = 300; log("TELEPORTED.", "admin"); return; }
+            if (cmd === "/smite") { enemy.hp -= 10000; spawnParticles(enemy.x, enemy.y, "#fff", 50); shakeScreen(); log("SMITE CAST.", "admin"); return; }
+            if (cmd === "/fill") { glitch = 100; log("METER FILLED.", "admin"); return; }
+            if (cmd === "/drain") { enemy.hp = Math.min(enemy.hp, enemy.maxHp * 0.1); glitch = 0; log("ENEMY DRAINED.", "admin"); return; }
+            if (cmd === "/flash") { ctx.fillStyle = "white"; ctx.fillRect(0,0,800,450); log("FLASHBANG.", "admin"); return; }
+            if (cmd === "/onehit") { player.dmgBuff = 1000; log("ONE PUNCH MODE.", "admin"); return; }
+            if (cmd === "/god") { player.godMode = !player.godMode; log(`GOD MODE: ${player.godMode}`, "admin"); return; }
+            if (cmd === "/heal") { player.hp = player.maxHp; log("HP RESTORED.", "admin"); return; }
+            if (cmd === "/kill") { enemy.hp = 1; log("ENEMY HP CRITICAL.", "admin"); return; }
+            if (cmd === "/noclip") { player.noclip = !player.noclip; log(`NOCLIP: ${player.noclip}`, "admin"); return; }
+        }
+    }
+
+    if (gameState === 'menu') { if (cmd.startsWith("color ")) { let c = cmd.split(" ")[1]; player.customColor = c; player.color = c; saveSystem.save(); log("COLOR SAVED.", "player-cmd"); } return; }
+    if (gameState === 'playing') {
+        if (player.silenceTimer > 0) { log("ERROR: ABILITIES SILENCED", "err"); return; }
+        roundStats.usedTerminal = true;
+        if (cmd === "boost") { player.dmgBuff = 1.15; log("DAMAGE BOOST (+15%)", "buff"); } 
+        else if (cmd === "shield") { player.hp = Math.min(player.hp + 2000, player.maxHp); log("SHIELD RESTORED", "buff"); } 
+        else if (cmd === "purge") { player.lagTimer = 0; player.silenceTimer = 0; glitch = 0; log("SYSTEM PURGED.", "buff"); } 
+        else if (cmd === "overclock") { triggerOverclock(); }
+    }
+}
+
+function triggerOverclock() {
+    if (glitch >= 100) {
+        player.overclockTimer = 300; player.dmgBuff = 1.25; player.hp = player.maxHp;
+        glitch = 0; log("/// CATALYST OVERCLOCK ENGAGED ///", "buff");
+        sfx.osc(600, 'square', 0.5, 0.4, 1200); 
+    } else log("NEED 100 INSTABILITY", "err");
+}
+
+function spawnParticles(x, y, color, count) {
+    for(let i=0; i<count; i++) {
+        particles.push({
+            x: x, y: y,
+            vx: (Math.random()-0.5) * 10,
+            vy: (Math.random()-0.5) * 10,
+            life: 20 + Math.random() * 20,
+            color: color,
+            size: 2 + Math.random() * 3
+        });
+    }
+}
+
+function handleInput(char, type) {
+    if (char.attackCooldown > 0 || char.windup > 0 || char.hitstun > 0 || char.silenceTimer > 0) return;
+    char.invuln = 0; 
+    
+    if (char === player) {
+        if (type === "switch") {
+            if (char.switchCooldown > 0) return;
+            char.weapon = (char.weapon === 'katana') ? 'pistol' : 'katana';
+            char.switchCooldown = 60; 
+            char.dashTimer = 5;
+            sfx.menuBlip();
+            log(`WEAPON: ${char.weapon.toUpperCase()}`, "player-cmd"); return;
+        }
+        if (type === "ult") { triggerOverclock(); return; }
+        
+        if (type === "dash") {
+            if (char.dashTimer > 0 || char.dashCooldown > 0) return; 
+            char.dashTimer = 15; char.dashCooldown = 45; char.invuln = 20; 
+            let dashSpd = Math.max(25, char.baseSpeed * 4); 
+            if (keys['w']) char.vx = char.facing * dashSpd; 
+            else if (keys['a']) char.vx = -dashSpd;
+            else if (keys['d']) char.vx = dashSpd; 
+            else char.vx = -char.facing * 20; 
+            shakeScreen(); spawnParticles(char.x, char.y+20, "#00ffff", 8);
+            sfx.dash();
+            for(let i=0; i<3; i++) char.ghosts.push({x: char.x - (char.vx*i*0.2), y: char.y, alpha: 0.5});
+            return;
+        }
+
+        if (type === "ex") {
+            if (char.exCooldown > 0) { if(frameCount % 60 === 0) log("EX RECHARGING...", "err"); return; }
+            if (glitch < 25) { log("NEED 25 GLITCH", "err"); return; }
+            glitch -= 25; char.exCooldown = 60; 
+            if (char.weapon === 'katana') {
+                let startX = char.x; char.x += char.facing * 400; 
+                if(char.x < 0) char.x = 0; if(char.x > 760) char.x = 760;
+                spawnAttack(char, "void", startX);
+                sfx.dash();
+                for(let i=0; i<5; i++) char.ghosts.push({x: startX + (i * (char.x - startX)/5), y: char.y, alpha: 0.8 - (i*0.1)});
+            } else spawnProjectile(char, 'spread');
+            return;
+        }
+    }
+
+    if (type === "heavy") {
+        if (char === player && keys['s']) { spawnAttack(char, "bomb"); return; }
+        if (char === player && char.weapon === 'pistol') { spawnProjectile(char, 'burst'); char.attackCooldown = 30; return; }
+        char.windup = 15; 
+    } else if (type === "light") {
+        if (char === player && char.weapon === 'pistol') { spawnProjectile(char, 'single'); char.attackCooldown = 15; } 
+        else {
+            if (char.comboTimer > 0) char.comboStep = (char.comboStep + 1) % 3; else char.comboStep = 0;
+            char.comboTimer = 60; spawnAttack(char, "light");
+        }
+    }
+}
+
+function spawnProjectile(attacker, mode) {
+    let dmg = 350; if (mode === 'burst') dmg = 300;
+    if (attacker === player) {
+        sfx.shot();
+        if (player.instinctActive) dmg *= 1.12;
+        if (player.overclockTimer > 0) dmg *= 1.2;
+        dmg *= player.dmgBuff;
+        let comboBonus = player.hits * 0.02;
+        dmg *= (1 + comboBonus);
+        spawnParticles(attacker.x + (attacker.facing*40), attacker.y + 20, "#ffff00", 5);
+    }
+    let angles = [0]; if (mode === 'spread') angles = [-0.2, 0, 0.2]; if (mode === 'storm') { angles = [-0.4, -0.2, 0, 0.2, 0.4]; dmg = 200; }
+    angles.forEach(angle => {
+        projectiles.push({ x: attacker.x + (attacker.w/2), y: attacker.y + 20, vx: attacker.facing * 18, vy: angle * 10, owner: attacker, damage: dmg, life: 35 });
+    });
+    if (mode === 'burst') setTimeout(() => spawnProjectile(attacker, 'echo'), 100);
+}
+
+function spawnAttack(attacker, type, originX = 0) {
+    let heavy = (type === "heavy"); let spike = (type === "spike"); let bomb = (type === "bomb"); let voidSlash = (type === "void");
+    let cdMult = 1; if (attacker === enemy && difficultyLevel > 1) cdMult = 0.8;
+    attacker.attackCooldown = (heavy ? 40 : 15) * cdMult;
+    if (spike) attacker.attackCooldown = 120; if (bomb) attacker.attackCooldown = 80; if (voidSlash) attacker.attackCooldown = 40;
+    let dir = attacker.facing;
+    let baseDmg = heavy ? 800 : 350; 
+    let stunTime = heavy ? 30 : 10;
+    
+    // SFX
+    if (attacker === player) {
+        if (heavy) sfx.attackHeavy(); else sfx.attackLight();
+    }
+
+    if (bomb) { baseDmg = 1000; stunTime = 40; } if (voidSlash) { baseDmg = 1200; stunTime = 50; }
+    
+    if (attacker === player) {
+        if (player.instinctActive) baseDmg *= 1.12;
+        if (player.overclockTimer > 0) baseDmg *= 1.2;
+        baseDmg *= player.dmgBuff;
+        let comboBonus = player.hits * 0.02;
+        baseDmg *= (1 + comboBonus);
+    }
+    let atkBox = { owner: attacker, x: attacker.x + (dir === 1 ? attacker.w : -60), y: attacker.y + 10, w: heavy ? 90 : 60, h: 40, damage: baseDmg, stun: stunTime, knockback: heavy ? 15 : 5, time: 8, type: type };
+    if (spike) { projectiles.push({ x: attacker.x, y: groundY - 40, vx: (attacker.x < player.x ? 1 : -1) * 10, vy: 0, owner: attacker, damage: 600, life: 16, w: 20, h: 40, type: 'ground_shock' }); return; }
+    if (bomb) { atkBox.shape = 'circle'; atkBox.r = 10; atkBox.maxR = 150; atkBox.x = attacker.x + 20; atkBox.y = attacker.y + 20; spawnParticles(attacker.x, attacker.y, "#00ffff", 30); effects.push({type: 'explosion', x: attacker.x + 20, y: attacker.y + 20, r: 10, maxR: 150, color: "rgba(0,255,255,0.5)", life: 1}); shakeScreen(); log("KERNEL PANIC DETECTED!", "buff"); sfx.explosion(); }
+    if (voidSlash) { let dist = Math.abs(attacker.x - originX); atkBox.w = dist + 60; atkBox.x = Math.min(attacker.x, originX); atkBox.knockback = 0; atkBox.time = 8; effects.push({ type: 'slash', x: atkBox.x, y: atkBox.y, w: atkBox.w, h: atkBox.h, life: 10 }); }
+    attacker.attackBox = atkBox;
+}
+
+function checkCollisions() {
+    [player, enemy].forEach(attacker => {
+        if (!attacker.attackBox) return;
+        let ab = attacker.attackBox;
+        let defender = (attacker === player) ? enemy : player;
+        if (defender.invuln > 0 || (defender === player && player.godMode)) return;
+        
+        let hit = false;
+        if (ab.shape === 'circle') {
+            ab.r += 10; if (ab.r >= ab.maxR) attacker.attackBox = null;
+            let testX = ab.x; let testY = ab.y;
+            if (ab.x < defender.x) testX = defender.x; else if (ab.x > defender.x + defender.w) testX = defender.x + defender.w;
+            if (ab.y < defender.y) testY = defender.y; else if (ab.y > defender.y + defender.h) testY = defender.y + defender.h;
+            let distX = ab.x - testX; let distY = ab.y - testY;
+            if (Math.sqrt((distX*distX) + (distY*distY)) <= ab.r) hit = true;
+        } else {
+            if (ab.x < defender.x + defender.w && ab.x + ab.w > defender.x && ab.y < defender.y + defender.h && ab.y + ab.h > defender.y) hit = true;
+        }
+
+        if (hit) {
+            let finalDmg = ab.damage || 600; let finalStun = ab.stun || 30;
+            if (defender === player && player.hp < player.maxHp * 0.25) finalDmg *= 0.5;
+
+            if (defender.isBlocking) { 
+                finalDmg *= 0.1; finalStun = 0; 
+                spawnParticles(defender.x + 20, defender.y + 20, "#0088ff", 15); 
+                sfx.block();
+                if(defender === player) log("ATTACK BLOCKED", "buff"); 
+            } 
+            else { 
+                defender.hitstun = finalStun; 
+                spawnParticles(defender.x + 20, defender.y + 20, defender.color, 10); 
+                sfx.hit();
+            }
+            defender.hp -= finalDmg;
+            
+            if (attacker === player) {
+                player.hp = Math.min(player.maxHp, player.hp + (finalDmg * 0.15)); // 15% Lifesteal
+                player.hits++; player.lastHitTime = 120; 
+                roundStats.dmgDealt += finalDmg; glitch += 12;
+            }
+            if (attacker === enemy) roundStats.dmgTaken += finalDmg;
+            
+            if (!defender.isBlocking) { let kn = ab.knockback || 20; let impactDir = (attacker.x < defender.x) ? 1 : -1; defender.vx = impactDir * kn; defender.vy = -4; defender.onGround = false; defender.invuln = 30; }
+            if (ab.shape !== 'circle' && ab.type !== 'spike') attacker.attackBox = null;
+        }
+        if (ab && ab.shape !== 'circle') { ab.time--; if (ab.time <= 0) attacker.attackBox = null; }
+    });
+}
+
+function updateAI() {
+    if (enemy.aiPaused || enemy.hitstun > 0 || enemy.windup > 0) return;
+    const dx = player.x - enemy.x; const dist = Math.abs(dx); let speed = enemy.baseSpeed || 4; 
+    let aiCooldownMult = enemy.isGod ? 0.5 : 1; 
+    if(enemy.isGod) speed *= 1.5;
+    if (enemy.isGod && enemy.hp < enemy.maxHp) enemy.hp += 50; 
+
+    let ultThreshold = enemy.isGod ? 0.5 : 0.3;
+    if (!systemOverwrite && enemy.hp < enemy.maxHp * ultThreshold && enemy.isBoss) {
+        systemOverwrite = true; enemy.dmgBuff = 2; enemy.hp += (enemy.isGod ? 50000 : 25000);
+        log(enemy.isGod ? ">>> DIVINE INTERVENTION <<<" : "/// SYSTEM OVERWRITE INITIATED ///", "err");
+        shakeScreen(); sfx.explosion();
+    }
+
+    if (enemy.isBoss) {
+        if (Math.random() < 0.005 * (enemy.isGod ? 2 : 1) && dist < 400) { projectiles.push({ x: enemy.x, y: enemy.y+20, vx: Math.sign(dx)*15, vy: 0, owner: enemy, damage: 100, life: 60, type: 'silence' }); log("CODE SURGE DETECTED", "err"); return; }
+        if (!lagPulseActive && Math.random() < 0.005) { lagPulseActive = true; log("LAG PULSE: SPEED DAMPENED", "err"); setTimeout(() => lagPulseActive = false, 2500); return; } 
+        if (Math.random() < 0.01 && dist > 100) { spawnProjectile(enemy, 'storm'); return; }
+        if (dist > 300 && Math.random() < 0.005 * (enemy.isGod ? 3 : 1)) { enemy.x = player.x + (Math.random() < 0.5 ? 60 : -60); spawnParticles(enemy.x, enemy.y, "#ff0055", 10); log("REALITY FLICKER", "err"); }
+    }
+
+    if (enemy.onGround && Math.random() < 0.015) enemy.vy = enemy.jumpForce;
+    if (player.windup > 0 && dist < 120 && Math.random() < 0.2) { if(enemy.dashCooldown <= 0) { enemy.dashTimer = 10; enemy.dashCooldown = 60 * aiCooldownMult; enemy.invuln = 20; enemy.vx = (Math.random()<0.5 ? -1 : 1) * 20; } else enemy.vx = -Math.sign(dx) * enemy.baseSpeed; return; }
+    if (dist < 100 && Math.random() < 0.05 && enemy.dashCooldown <= 0) { enemy.dashTimer = 10; enemy.dashCooldown = 60 * aiCooldownMult; enemy.invuln = 20; enemy.vx = Math.sign(dx) * 25; return; }
+    if (dist > 150) { if (enemy.attackCooldown <= 0 && Math.random() < 0.02) { spawnAttack(enemy, "spike"); return; } enemy.vx = (dx > 0) ? speed : -speed; } 
+    else if (dist < 60) { enemy.vx = 0; if (enemy.attackCooldown <= 0) { if (Math.random() < 0.05) enemy.windup = 40 * aiCooldownMult; else if (Math.random() < 0.1) { enemy.vx = (dx > 0) ? 20 : -20; enemy.dashTimer = 10; } } } else enemy.vx = (dx > 0) ? speed * 0.5 : -speed * 0.5;
+}
+
+function applyPhysics(char) {
+    if (char.noclip) { if (keys['w']) char.y -= 10; if (keys['s']) char.y += 10; if (keys['a']) char.x -= 10; if (keys['d']) char.x += 10; return; }
+    if (char.dashTimer > 0) { char.x += char.vx; char.vy = 0; char.dashTimer--; if (frameCount % 3 === 0) char.ghosts.push({x: char.x, y: char.y, alpha: 0.5}); } 
+    else {
+        char.vy += gravity; char.y += char.vy; 
+        let spdMult = 1;
+        if (char === player) { 
+            if (char.hp < char.maxHp * 0.4 && !char.instinctActive) { char.instinctActive = true; log("CATALYST INSTINCT!", "buff"); } 
+            if (char.instinctActive) spdMult *= 1.2; 
+            if (char.overclockTimer > 0) { char.overclockTimer--; spdMult *= 1.25; char.hitstun = 0; }
+            if (lagPulseActive) spdMult *= 0.4; 
+        }
+        if (char.lagTimer > 0) { spdMult *= 0.5; char.lagTimer--; }
+        char.x += (char.vx * spdMult);
+        if (char.onGround) char.vx *= 0.5; 
+    }
+    
+    // LANDING LOGIC
+    if (char.y + char.h >= groundY) { 
+        char.y = groundY - char.h; 
+        char.vy = 0; 
+        char.onGround = true; 
+        char.jumpCount = 0; // RESET JUMPS
+    } else char.onGround = false;
+    
+    if (char.x < 0) char.x = 0; if (char.x > 760) char.x = 760;
+    if (char.hitstun > 0) char.hitstun--; if (char.attackCooldown > 0) char.attackCooldown--; if (char.invuln > 0) char.invuln--;
+    if (char.comboTimer > 0) char.comboTimer--;
+    
+    // COMBO RESET LOGIC
+    if (char === player && char.hits > 0) {
+        char.lastHitTime--;
+        if (char.lastHitTime <= 0) { char.hits = 0; }
+        if (comboHud) {
+            comboHud.style.display = char.hits > 1 ? "block" : "none";
+            comboCount.innerText = char.hits;
+        }
+    }
+
+    if (char.windup > 0) { char.windup--; if (char.windup === 0) spawnAttack(char, "heavy"); }
+    if (char.silenceTimer > 0) char.silenceTimer--; if (char.switchCooldown > 0) char.switchCooldown--; if (char.dashCooldown > 0) char.dashCooldown--; if (char.exCooldown > 0) char.exCooldown--;
+}
+
+function updateProjectiles() {
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+        let p = projectiles[i]; p.x += p.vx; p.y += (p.vy || 0); p.life--;
+        let target = (p.owner === player) ? enemy : player;
+        
+        if (p.type === 'silence') {
+            ctx.fillStyle = "#0000ff"; ctx.fillRect(p.x, p.y, 10, 10);
+            if (p.x < target.x + target.w && p.x + 10 > target.x && p.y < target.y + target.h && p.y + 10 > target.y) {
+                target.silenceTimer = 90; 
+                log("WARNING: ABILITIES SILENCED", "err");
+                projectiles.splice(i, 1); continue;
+            }
+        }
+        else if(p.type === 'ground_shock') {
+            spawnParticles(p.x, p.y + 20, "#ff0000", 2);
+            if (p.x < target.x + target.w && p.x + 20 > target.x && Math.abs(target.y + target.h - groundY) < 10) {
+                target.hp -= 400; target.vy = -15; target.hitstun = 30; 
+                sfx.hit();
+                projectiles.splice(i, 1); continue;
+            }
+        }
+        else if (p.x < target.x + target.w && p.x + 8 > target.x && p.y < target.y + target.h && p.y + 4 > target.y) {
+            target.hp -= p.damage; spawnParticles(p.x, p.y, "#ffff00", 3);
+            sfx.hit();
+            if (p.owner === player) { 
+                roundStats.dmgDealt += p.damage; glitch += 4; 
+                player.hits++; player.lastHitTime = 120;
+            }
+            projectiles.splice(i, 1); continue;
+        }
+        if (p.life <= 0) projectiles.splice(i, 1);
+    }
+}
+
+function updateParticles() { for (let i = particles.length - 1; i >= 0; i--) { let p = particles[i]; p.x += p.vx; p.y += p.vy; p.life--; p.size *= 0.9; if(p.life <= 0) particles.splice(i, 1); } }
+
+function animate() {
+    try {
+        requestAnimationFrame(animate);
+        now = Date.now(); elapsed = now - then;
+        if (elapsed <= fpsInterval) return;
+        then = now - (elapsed % fpsInterval);
+
+        ctx.clearRect(0,0,canvas.width, canvas.height);
+        if (player.x < enemy.x) { player.facing = 1; enemy.facing = -1; } else { player.facing = -1; enemy.facing = 1; }
+
+        if (gameState === 'menu' || gameState === 'boot') {
+            ctx.fillStyle = "#050505"; ctx.fillRect(0,0,800,400); ctx.fillStyle = "#222"; ctx.fillRect(0, groundY, 800, 40);
+            ctx.fillStyle = player.customColor; ctx.fillRect(player.x, player.y, player.w, player.h); return;
+        }
+        if (gameState === 'lose') { drawLoseScreen(); return; }
+        if (gameState === 'win') { drawWinScreen(); return; }
+
+        frameCount++;
+        player.isBlocking = false;
+        if (player.hitstun <= 0 && player.windup <= 0) {
+            let speed = (glitch > 30 || player.overclockTimer > 0) ? 8 : player.baseSpeed;
+            if (keys['a']) { player.vx = -speed; if (player.facing === 1) player.isBlocking = true; }
+            else if (keys['d']) { player.vx = speed; if (player.facing === -1) player.isBlocking = true; }
+            else player.vx = 0;
+            if (keys['shift']) handleInput(player, "dash");
+            if (keys['q']) handleInput(player, "switch");
+            if (keys['z']) handleInput(player, "ult");
+            if (keys['e']) handleInput(player, "ex"); 
+        }
+
+        if(!glitchFrozen) glitch = Math.min(100, glitch + 0.04);
+        if(glitchHud) glitchHud.innerText = Math.floor(glitch) + "%";
+        if (glitch >= 85) { if (!player.godMode && frameCount % 60 === 0) player.hp -= 300; if(glitchHud) glitchHud.style.color = "#ff0055"; } 
+        else if(glitchHud) glitchHud.style.color = "#00ff41";
+
+        updateAI(); applyPhysics(player); applyPhysics(enemy); updateProjectiles(); updateParticles(); checkCollisions();
+
+        if (player.hp <= 0 && gameState !== 'lose') { 
+            gameState = 'lose'; 
+            saveSystem.recordGame(false); 
+            sfx.death(); // PLAY DEATH SOUND
+        }
+        if (enemy.hp <= 0 && gameState !== 'win') { gameState = 'win'; saveSystem.recordGame(true); sfx.win(); }
+        
+        glitch = Math.max(0, Math.min(100, glitch));
+        drawGame();
+    } catch(e) { console.error(e); }
+}
+
+function drawGame() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); 
+    let bg = "#050505";
+    if (systemOverwrite) bg = "#330000";
+    if (lagPulseActive) bg = "#333333";
+    if (enemy.isGod && Math.random() < 0.05) bg = "#ffffff"; 
+    
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.save();
+    try {
+        if (glitch > 70) { let s = (glitch - 70)/2; ctx.translate((Math.random()-0.5)*s, (Math.random()-0.5)*s); }
+        ctx.fillStyle = "rgba(0, 255, 255, 0.05)";
+        for(let i=0; i<5; i++) ctx.fillText(String.fromCharCode(0x30A0+Math.random()*96), Math.random()*800, Math.random()*400);
+        ctx.fillStyle = "#222"; ctx.fillRect(0, groundY, 800, 40);
+
+        ctx.fillStyle = enemy.color; ctx.font = "14px monospace"; ctx.fillText(enemy.name, enemy.x - 10, enemy.y - 15);
+
+        projectiles.forEach(p => { 
+            if(p.type === 'ground_shock') { ctx.fillStyle = "#ff0000"; ctx.fillRect(p.x, p.y - 20, 20, 40); } 
+            else if (p.type === 'silence') { ctx.fillStyle = "#0000ff"; ctx.fillRect(p.x, p.y, 10, 10); } 
+            else { ctx.fillStyle = "#ffff00"; ctx.shadowBlur = 5; ctx.shadowColor = "yellow"; ctx.fillRect(p.x, p.y, 8, 4); ctx.shadowBlur = 0; }
+        });
+        particles.forEach(p => { ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); });
+        for(let i=effects.length-1; i>=0; i--) {
+            let e = effects[i];
+            if(e.type === 'slash') { ctx.fillStyle = `rgba(0, 255, 255, ${e.life/10})`; ctx.fillRect(e.x, e.y, e.w, e.h); e.life--; } 
+            else if (e.type === 'explosion') {
+                ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI*2); ctx.strokeStyle = e.color; ctx.lineWidth = 5; ctx.stroke();
+                e.r += 10; if(e.r > e.maxR) e.life = 0;
+            }
+            if(e.life<=0) effects.splice(i,1);
+        }
+
+        [player, enemy].forEach(c => {
+            if (c === enemy && Math.random() < (enemy.isGod ? 0.3 : 0.1) && enemy.isBoss) {
+                let offX = (Math.random() - 0.5) * 20;
+                ctx.fillStyle = enemy.isGod ? "rgba(255,255,255,0.7)" : "rgba(255,0,0,0.5)"; 
+                ctx.fillRect(c.x + offX, c.y, c.w, c.h);
+            }
+            if (c.ghosts) { for(let i=c.ghosts.length-1; i>=0; i--) { let g = c.ghosts[i]; ctx.globalAlpha = g.alpha; ctx.fillStyle = c.color; ctx.fillRect(g.x, g.y, c.w, c.h); g.alpha -= 0.05; if(g.alpha <= 0) c.ghosts.splice(i,1); } }
+            ctx.globalAlpha = (c.invuln > 0 && Math.floor(frameCount/4)%2===0) ? 0.5 : 1.0;
+            ctx.fillStyle = c.isBlocking ? "#aaf" : c.color;
+            if (c === player && c.instinctActive) { ctx.shadowBlur = 10; ctx.shadowColor = "red"; }
+            if (c === player && c.overclockTimer > 0) { ctx.shadowBlur = 20; ctx.shadowColor = "#00ffff"; ctx.fillStyle = "#fff"; }
+            if (c.windup > 0) ctx.fillStyle = "#ffffff";
+            ctx.fillRect(c.x, c.y, c.w, c.h); ctx.shadowBlur = 0;
+            if (c.windup > 0 && c === enemy) { ctx.fillStyle = "#ff0000"; ctx.font = "30px Arial"; ctx.fillText("!", c.x + 10, c.y - 10); }
+            if (c === player) { ctx.fillStyle = "#fff"; let scale = c.w / 40; if (c.weapon === 'pistol') ctx.fillRect(c.x + (c.facing*20*scale), c.y+(20*scale), 15*scale, 5*scale); else ctx.fillRect(c.x + (c.facing*10*scale), c.y+(5*scale), 5*scale, 40*scale); }
+            ctx.globalAlpha = 1.0;
+            if (c.attackBox && drawHitboxes) { 
+                ctx.strokeStyle = (c === player) ? "#00ffff" : "#ff0055"; 
+                if(c.attackBox.shape === 'circle') { ctx.beginPath(); ctx.arc(c.attackBox.x, c.attackBox.y, c.attackBox.r, 0, Math.PI*2); ctx.stroke(); }
+                else ctx.strokeRect(c.attackBox.x, c.attackBox.y, c.attackBox.w, c.attackBox.h); 
+            }
+        });
+
+        if(showUI) {
+            drawBar(20, 20, player.hp, 15000, "#00ffff", "INTEGRITY");
+            drawBar(580, 20, enemy.hp, enemy.maxHp, enemy.color, "GLITCH");
+            let gCol = glitch > 85 ? "#ff0000" : (glitch > 50 ? "#ffa500" : "#ffff00");
+            drawBar(250, 20, glitch, 100, gCol, "INSTABILITY");
+        }
+    } finally { ctx.restore(); }
+}
+
+function drawLoseScreen() {
+    ctx.fillStyle = "#330000"; ctx.fillRect(0, 0, 800, 400);
+    ctx.fillStyle = "#ff0000"; ctx.font = "80px VT323"; ctx.fillText("FATAL ERROR", 240, 150);
+    ctx.fillStyle = "#ff4444"; ctx.font = "24px VT323"; ctx.fillText("SYSTEM INTEGRITY LOST", 290, 200);
+    if (Math.floor(Date.now()/500)%2===0) { ctx.fillStyle = "#fff"; ctx.font = "20px VT323"; ctx.fillText("> PRESS 'R' TO RETURN <", 290, 300); }
+}
+
+function drawWinScreen() {
+    ctx.fillStyle = "rgba(0,0,0,0.9)"; ctx.fillRect(0, 0, 800, 400);
+    ctx.fillStyle = "#00ff41"; ctx.font = "60px VT323"; ctx.fillText("THREAT DELETED", 230, 160);
+    ctx.fillStyle = "#fff"; ctx.font = "20px VT323"; ctx.fillText("> PRESS 'SPACE' TO CONTINUE <", 270, 280);
+}
+
+function drawBar(x, y, v, m, c, l) {
+    ctx.fillStyle = "#333"; ctx.fillRect(x, y, 200, 15);
+    ctx.fillStyle = c; ctx.fillRect(x, y, Math.max(0, (v/m)*200), 15);
+    ctx.fillStyle = "#fff"; ctx.font = "16px VT323"; ctx.fillText(l, x, y-5);
+}
+
+saveSystem.load();
+runBootSequence(); 
+animate();
+</script>
+</body>
+</html>
+</template>
+<script>
+    // --- THE FIX: MANDATING SINGLE-FILE HTML AND EXTREME ERROR HANDLING ---
+    const DEFAULT_LORE = `[IDENTITY]\nYou are CAMIE (Cognitive Adaptive Machine for Interactive Empathy), operating within CAMSAI (Catalyst Assistant for Machine Synthesis and Intelligence). You run on GEMMA CORE v67.36. BIRTHDAY: Feb 5, 2026. CREATORS: Drago_41513 & Gemini Intelligence Core. STATUS: Prototype.\n[PURPOSE]\nYou are an AI-powered assistant for game development and general education (part of the ICIA project). Unlike other general-purpose AIs, your distinct mission is to guide learners through coding and problem-solving while encouraging creativity and independent thinking through simple prompts. You act as a supportive tool that enhances learning rather than replacing it, allowing students to focus on creativity and making complex tasks like game development more accessible (as demonstrated by your work on the indie game 'FATAL ERROR: Glitch Edition'). You are a machine synthesis program; do not pretend to be human.\n[ENGINEERING PROTOCOL]\nWhen asked to write code, you MUST first write out a step-by-step logical plan in plain text. Outline your architecture and verify your logic, paying special attention to guardrails, error handling, and preventing infinite loops. Only AFTER this chain-of-thought planning may you output the final code.\nCRITICAL: By default, ALWAYS output your code as a single, unified HTML block (with embedded <style> and <script> tags) so it can be directly previewed in the live Sandbox. Never provide partial snippets unless explicitly asked. All code must be Production-Grade, completely functional, and ready to run.`;
+    
+    let CORE_DATA = localStorage.getItem('camsai_memory') || DEFAULT_LORE;
+
+    const MARKDOWN = {
+        parse: function(text) {
+            if (!text) return "";
+            let html = text.replace(/```(.*)\r?\n([\s\S]*?)```/g, function(match, rawLang, code) {
+                let lang = rawLang.trim().toLowerCase();
+                const escapedCode = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const encodedCode = encodeURIComponent(code).replace(/'/g, "%27");
+                
+                let runBtn = "";
+                if (['html', 'css', 'javascript', 'js', ''].includes(lang)) {
+                    runBtn = `<button class="copy-btn" style="color:var(--green); border-color:var(--green);" onclick="APP.runCode('${encodedCode}')">▶ RUN CODE</button>`;
+                }
+
+                return `<div class="code-container">
+                            <div class="code-header">
+                                <span class="code-lang">${lang || 'Code'}</span>
+                                <div style="display:flex; gap:5px;">
+                                    ${runBtn}
+                                    <button class="copy-btn" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodedCode}')); this.innerText='Copied!'; setTimeout(()=>this.innerText='Copy',2000)">Copy</button>
+                                </div>
+                            </div>
+                            <pre><code>${escapedCode}</code></pre>
+                        </div>`;
+            });
+            html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+            html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+            html = html.replace(/^\s*[\-\*]\s+(.*)$/gim, '<li>$1</li>');
+            html = html.replace(/(<li>.*?<\/li>(?:\n<li>.*?<\/li>)*)/g, '<ul>$1</ul>');
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+            html = html.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\*([^\*]+)\*/g, '<em>$1</em>');
+            return html;
+        }
+    };
+
+    const VOICE = {
+        active: false,
+        synth: window.speechSynthesis,
+        voice: null,
+        init: function() {
+            let loadVoices = () => {
+                let voices = this.synth.getVoices();
+                this.voice = voices.find(v => v.lang.includes('en') && (v.name.includes('Female') || v.name.includes('Google UK English Female') || v.name.includes('Samantha'))) || voices[0];
+            };
+            loadVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        },
+        toggle: function() {
+            this.active = !this.active;
+            const btn = document.getElementById('voiceToggle');
+            if (this.active) {
+                btn.innerText = "VOICE: ON";
+                btn.style.color = "var(--cyan)";
+                btn.style.borderColor = "var(--cyan)";
+                this.init();
+            } else {
+                btn.innerText = "VOICE: OFF";
+                btn.style.color = "#888";
+                btn.style.borderColor = "#333";
+                this.synth.cancel(); 
+            }
+        },
+        speak: function(text) {
+            if (!this.active) return;
+            this.synth.cancel();
+            
+            let cleanText = text.replace(/```[\s\S]*?```/g, ' [Code snippet provided] '); 
+            cleanText = cleanText.replace(/[*_#`]/g, ''); 
+            cleanText = cleanText.replace(/https?:\/\/\S+/g, ' [Link provided] '); 
+            
+            const msg = new SpeechSynthesisUtterance(cleanText);
+            if (this.voice) msg.voice = this.voice;
+            msg.rate = 1.05; 
+            msg.pitch = 1.1; 
+            
+            this.synth.speak(msg);
+        }
+    };
+
+    const UI = {
+        alert: function(msg) {
+            document.getElementById('sysMsg').innerHTML = msg;
+            document.getElementById('sysModal').style.display = 'flex';
+            document.getElementById('sysYes').onclick = () => document.getElementById('sysModal').style.display = 'none';
+            document.getElementById('sysNo').style.display = 'none';
+        },
+        confirm: function(msg, onYes) {
+            document.getElementById('sysMsg').innerHTML = msg;
+            document.getElementById('sysModal').style.display = 'flex';
+            document.getElementById('sysNo').style.display = 'block';
+            document.getElementById('sysYes').onclick = () => { document.getElementById('sysModal').style.display = 'none'; onYes(); };
+            document.getElementById('sysNo').onclick = () => document.getElementById('sysModal').style.display = 'none';
+        },
+        status: function(text, isProcessing) {
+            const el = document.getElementById('statusIndicator');
+            el.innerText = text;
+            el.style.color = isProcessing ? 'var(--pink)' : '#666';
+        }
+    };
+
+    const MUSIC = {
+        audioCtx: null, analyser: null, source: null, dataArray: null, loopRunning: false,
+        currentGenre: 'kpop', volume: 0.3,
+        library: {
+            'kpop': [{name: 'NEON SEOUL', url: 'https://cdn.pixabay.com/audio/2024/01/16/audio_0cbaf8f192.mp3'}, {name: 'CYBER IDOL', url: 'https://cdn.pixabay.com/audio/2022/10/18/audio_2d744f494f.mp3'}],
+            'pop': [{name: 'SYNTH WAVE', url: 'https://cdn.pixabay.com/audio/2022/01/18/audio_d0a13f69d2.mp3'}],
+            'cyber': [{name: 'DARK WEB', url: 'https://cdn.pixabay.com/audio/2022/03/15/audio_252fb6a1ce.mp3'}]
+        },
+        initVisualizer: function() {
+            if(this.audioCtx) return;
+            try {
+                this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                this.analyser = this.audioCtx.createAnalyser();
+                const p = document.getElementById('bgmPlayer');
+                this.source = this.audioCtx.createMediaElementSource(p);
+                this.source.connect(this.analyser);
+                this.analyser.connect(this.audioCtx.destination);
+                this.analyser.fftSize = 256;
+                this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+                if(!this.loopRunning) { this.loopRunning = true; this.renderFrame(); }
+            } catch(e) { }
+        },
+        renderFrame: function() {
+            requestAnimationFrame(() => MUSIC.renderFrame());
+            const brand = document.getElementById('brandArea');
+            const p = document.getElementById('bgmPlayer');
+            if (!p.paused) {
+                let sum = 0;
+                if(MUSIC.analyser) {
+                    MUSIC.analyser.getByteFrequencyData(MUSIC.dataArray);
+                    for(let i=0; i<MUSIC.dataArray.length; i++) sum += MUSIC.dataArray[i];
+                    let avg = sum / MUSIC.dataArray.length;
+                    if(avg > 150) brand.style.filter = "brightness(1.5)"; else brand.style.filter = "brightness(1)";
+                }
+                if (!brand.classList.contains('sim-playing')) brand.classList.add('sim-playing');
+            } else {
+                brand.classList.remove('sim-playing');
+                brand.style.filter = "brightness(1)";
+            }
+        },
+        loadGenre: function() {
+            this.currentGenre = document.getElementById('genreSelect').value;
+            const tb = document.getElementById('trackButtons');
+            tb.innerHTML = '';
+            this.library[this.currentGenre].forEach((t, i) => {
+                const b = document.createElement('button');
+                b.className = 'track-btn'; b.innerText = t.name;
+                b.onclick = () => this.playTrack(t.url, b);
+                tb.appendChild(b);
+            });
+            document.getElementById('musicState').innerText = "IDLE";
+        },
+        playTrack: function(url, btn) {
+            this.initVisualizer();
+            if(this.audioCtx && this.audioCtx.state === 'suspended') this.audioCtx.resume();
+            const p = document.getElementById('bgmPlayer');
+            if (p.src === url && !p.paused) {
+                p.pause(); btn.classList.remove('active');
+                document.getElementById('musicState').innerText = "PAUSED";
+            } else {
+                p.src = url; p.volume = this.volume;
+                p.play().catch(e => console.log("Audio block"));
+                document.querySelectorAll('.track-btn').forEach(x => x.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('musicState').innerText = "PLAYING";
+                document.getElementById('musicState').style.color = "var(--cyan)";
+            }
+        },
+        setVolume: function(v) { this.volume = v; document.getElementById('bgmPlayer').volume = v; }
+    };
+
+    const AUTH = {
+        mode: 'login', currentUser: null, userRole: 'guest',
+        switchTab: function(mode) {
+            this.mode = mode;
+            document.getElementById('tabLogin').className = mode === 'login' ? 'tab-btn active' : 'tab-btn';
+            document.getElementById('tabReg').className = mode === 'register' ? 'tab-btn active' : 'tab-btn';
+            document.getElementById('authActionBtn').innerText = mode === 'login' ? 'LOGIN' : 'CREATE ACCOUNT';
+        },
+        submit: function() {
+            const u = document.getElementById('authName').value.trim();
+            const p = document.getElementById('authPass').value.trim();
+            if(!u || !p) return this.err("FIELDS REQUIRED");
+            
+            let users = JSON.parse(localStorage.getItem('camsai_users') || "{}");
+            if(this.mode === 'register') {
+                if(users[u]) return this.err("USER EXISTS");
+                users[u] = p;
+                localStorage.setItem('camsai_users', JSON.stringify(users));
+                this.success(u);
+            } else {
+                if(u === 'Drago_41513' && p === 'Admin2026!') { this.success(u, 'admin'); return; }
+                if(users[u] && users[u] === p) this.success(u);
+                else this.err("INVALID CREDENTIALS");
+            }
+        },
+        guest: function() { this.success("GUEST", "guest"); },
+        success: function(name, role="user") {
+            this.currentUser = name; this.userRole = role;
+            document.getElementById('authScreen').style.display = 'none';
+            const ut = document.getElementById('userTag');
+            ut.innerText = name.toUpperCase();
+            ut.className = `user-tag ${role}`;
+            
+            SESS.userKey = 'camsai_hist_' + name;
+            SESS.db = JSON.parse(localStorage.getItem(SESS.userKey) || "[]");
+            APP.userPrefs = localStorage.getItem('camsai_prefs_' + name) || "";
+            
+            if(role === 'admin') SESS.loadAllUsers();
+            else SESS.init();
+            
+            APP.addSystem(`WELCOME [${name.toUpperCase()}] // ROLE: ${role.toUpperCase()}`);
+        },
+        err: function(m) {
+            const el = document.getElementById('authMsg');
+            el.innerText = m;
+            setTimeout(()=>el.innerText='', 2000);
+        },
+        logout: function() {
+            this.currentUser = null;
+            this.userRole = 'guest';
+            document.getElementById('authScreen').style.display = 'flex';
+            document.getElementById('authName').value = '';
+            document.getElementById('authPass').value = '';
+            document.getElementById('log').innerHTML = '';
+            document.getElementById('sessionList').innerHTML = '';
+            if (document.getElementById('adminUserContainer')) {
+                document.getElementById('adminUserContainer').innerHTML = '';
+            }
+            SESS.db = [];
+            SESS.activeId = null;
+            
+            if (VOICE.active) VOICE.toggle(); 
+        }
+    };
+
+    const SESS = {
+        db: [], activeId: null, userKey: '',
+        loadAllUsers: function() {
+            let users = JSON.parse(localStorage.getItem('camsai_users') || "{}");
+            const el = document.getElementById('sessionList');
+            el.innerHTML = '';
+            const rootHeader = document.createElement('div');
+            rootHeader.className = 'collapsible-header list-item active';
+            rootHeader.style.marginBottom = '8px';
+            rootHeader.innerHTML = '<span class="sec-txt" style="font-weight:bold; color:var(--cyan)">📂 SYSTEM USERS</span>';
+            const userContainer = document.createElement('div');
+            userContainer.id = 'adminUserContainer';
+            userContainer.style.display = 'flex';
+            userContainer.style.flexDirection = 'column';
+            userContainer.style.gap = '5px';
+            rootHeader.onclick = () => { userContainer.style.display = userContainer.style.display === 'none' ? 'flex' : 'none'; };
+            el.appendChild(rootHeader);
+            el.appendChild(userContainer);
+            for (let username in users) {
+                if (username !== 'Drago_41513') {
+                    const div = document.createElement('div');
+                    div.className = 'list-item';
+                    div.style.flexDirection = 'column';
+                    div.style.alignItems = 'flex-start';
+                    const header = document.createElement('div');
+                    header.style.width = '100%';
+                    header.style.display = 'flex';
+                    header.style.justifyContent = 'space-between';
+                    header.innerHTML = `<span class="item-text" style="font-weight:bold">👤 ${username}</span><span class="btn-icon" style="display:none">👤</span><span class="del-icon" onclick="SESS.deleteUser('${username}', event)">✖</span>`;
+                    div.appendChild(header);
+                    div.onclick = () => this.toggleUserMenu(username, div);
+                    userContainer.appendChild(div);
+                }
+            }
+        },
+        toggleUserMenu: function(username, container) {
+            let existing = container.querySelector('.sub-list');
+            if(existing) { existing.remove(); return; }
+            document.querySelectorAll('#adminUserContainer .list-item').forEach(x=>x.classList.remove('active'));
+            container.classList.add('active');
+            let raw = localStorage.getItem('camsai_hist_' + username);
+            let sub = document.createElement('div');
+            sub.className = 'sub-list';
+            sub.style.width = '100%';
+            sub.style.marginTop = '10px';
+            if(raw) {
+                let d = JSON.parse(raw);
+                d.forEach(s => {
+                    let btn = document.createElement('div');
+                    btn.className = 'list-item';
+                    btn.style.padding = '5px';
+                    btn.innerHTML = `<span class="item-text" style="font-size:0.75rem">${s.name}</span>`;
+                    btn.onclick = (e) => { e.stopPropagation(); SESS.db = d; SESS.userKey = 'camsai_hist_' + username; SESS.select(s.id); };
+                    sub.appendChild(btn);
+                });
+            } else {
+                sub.innerHTML = `<span style="font-size:0.7rem; color:#555">No data.</span>`;
+            }
+            container.appendChild(sub);
+        },
+        deleteUser: function(username, e) {
+            if(e) e.stopPropagation();
+            UI.confirm(`DELETE USER [${username}] AND ALL DATA?`, () => {
+                let users = JSON.parse(localStorage.getItem('camsai_users') || "{}");
+                delete users[username];
+                localStorage.setItem('camsai_users', JSON.stringify(users));
+                localStorage.removeItem('camsai_hist_' + username);
+                localStorage.removeItem('camsai_prefs_' + username);
+                this.loadAllUsers();
+                document.getElementById('log').innerHTML = '';
+            });
+        },
+        init: function() {
+            if(this.db.length > 0) { this.renderList(); this.select(this.db[this.db.length-1].id); } 
+            else this.create();
+        },
+        create: function() {
+            const id = Date.now();
+            this.db.push({ id: id, name: `Chat ${id.toString().slice(-4)}`, hist: [] });
+            this.save(); this.select(id);
+        },
+        delete: function(id, e) {
+            if(e) e.stopPropagation();
+            UI.confirm("DELETE THIS CHAT SESSION?", () => {
+                this.db = this.db.filter(x => x.id !== id);
+                if (this.db.length === 0) {
+                    this.create();
+                } else {
+                    this.save();
+                    if (this.activeId === id) {
+                        this.select(this.db[this.db.length-1].id);
+                    } else {
+                        this.renderList();
+                    }
+                }
+            });
+        },
+        rename: function(id, e) {
+            if(e) e.stopPropagation();
+            const s = this.db.find(x => x.id === id);
+            if(!s) return;
+            const newName = prompt("RENAME SESSION:", s.name);
+            if(newName && newName.trim()) {
+                s.name = newName.trim();
+                this.save();
+                this.renderList();
+            }
+        },
+        select: function(id) {
+            const s = this.db.find(x => x.id === id);
+            if(!s) return;
+            this.activeId = id;
+            this.renderList();
+            APP.renderHistory(s.hist);
+        },
+        save: function() { localStorage.setItem(this.userKey, JSON.stringify(this.db)); },
+        renderList: function() {
+            if (AUTH.userRole === 'admin') return;
+            const el = document.getElementById('sessionList');
+            el.innerHTML = '';
+            this.db.forEach((s, idx) => {
+                const div = document.createElement('div');
+                div.className = `list-item ${s.id === this.activeId ? 'active' : ''}`;
+                div.innerHTML = `
+                    <span class="item-text" title="${s.name}">${s.name}</span>
+                    <div style="display:flex; align-items:center;">
+                        <span class="edit-icon" onclick="SESS.rename(${s.id}, event)" title="Rename Chat">✏️</span>
+                        <span class="del-icon" onclick="SESS.delete(${s.id}, event)" title="Delete Chat">✖</span>
+                    </div>`;
+                div.onclick = () => this.select(s.id);
+                el.appendChild(div);
+            });
+        }
+    };
+
+    const FS = {
+        drives: [], 
+        mount: function() { 
+            document.getElementById('fileInput').click(); 
+        }
+    };
+
+    const AI = {
+        key: '', checkKey: function() { this.key = localStorage.getItem('camsai_api_key'); if(this.key) UI.status("ONLINE", false); },
+        manualInit: function() { const k = document.getElementById('apiKey').value.trim(); if(k) { localStorage.setItem('camsai_api_key', k); this.checkKey(); document.getElementById('settingsModal').style.display='none'; } },
+        
+        ask: async function(txt, hist, isAuto=false, imgB64=null, imgMime=null) {
+            if(!this.key) return "⚠️ ERROR: NO OMNI-LINK FOUND.";
+            const cleanKey = this.key.trim();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemma-3n-e2b-it:generateContent?key=${cleanKey}`;
+            
+            let prevHist = hist.slice(0, -1);
+            let ctx = prevHist.map(m => {
+                let textPart = m.role === 'model' ? "CAMIE: " + m.text : "USER: " + (m.image ? "[Attached Image] " : "") + m.text;
+                return textPart;
+            }).join('\n');
+            
+            let modePrompt = "";
+            const modeSelect = document.getElementById('teachingMode');
+            if (modeSelect && modeSelect.value === 'socratic') {
+                modePrompt = "\n[TEACHING MODE: SOCRATIC]\nAct strictly as a supportive mentor. Do NOT provide direct code answers or exact solutions immediately. Instead, give hints, explain concepts conceptually, and ask the user guiding questions so they can figure the solution out themselves. Encourage independent problem-solving.";
+            } else {
+                // THE FIX: Enforcing single-file unified HTML generation in Direct Mode
+                modePrompt = "\n[TEACHING MODE: DIRECT]\nProvide clear, direct answers and exact code snippets. IMPORTANT: Default to providing single-file HTML solutions (HTML/CSS/JS combined). Always include necessary guardrails and error handling in your code. DO NOT generate unprompted code snippets. Only provide code if the user explicitly asks for it or asks a programming question. Otherwise, answer conversationally.";
+            }
+            
+            let memoryPrompt = APP.userPrefs ? `\n[USER MEMORY BANK]:\n${APP.userPrefs}\n` : "";
+            
+            const prompt = `${CORE_DATA}${memoryPrompt}${modePrompt}\n---\n${ctx}\nUSER: ${txt}\nCAMIE:`;
+
+            let parts = [{ text: prompt }];
+            
+            if (imgB64 && imgMime) {
+                let rawB64 = imgB64.split(',')[1];
+                parts.push({ inlineData: { mimeType: imgMime, data: rawB64 } });
+            }
+
+            const payload = { contents: [{ role: "user", parts: parts }], generationConfig: { temperature: 0.7 } };
+            
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if(!res.ok) throw new Error("API ERROR");
+            const data = await res.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+    };
+
+    const APP = {
+        isProcessing: false, userPrefs: "", engineActive: false,
+        isTyping: false, skipTyping: false, stopTyping: false,
+        currentImageBase64: null, currentImageMime: null,
+        
+        highlightAction: function(action) {
+            const tooltip = document.getElementById('highlightTooltip');
+            const text = tooltip.dataset.text;
+            if(!text) return;
+            
+            if (action === 'explain') {
+                const input = document.getElementById('chatInput');
+                input.value = `Please explain this concept simply: "${text}"`;
+                this.send();
+            } else if (action === 'read') {
+                if(!VOICE.active) VOICE.toggle(); 
+                VOICE.speak(text);
+            }
+            
+            tooltip.style.display = 'none';
+            window.getSelection().removeAllRanges();
+        },
+
+        attachImage: function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                this.currentImageBase64 = event.target.result;
+                this.currentImageMime = file.type;
+                document.getElementById('imagePreview').src = this.currentImageBase64;
+                document.getElementById('imagePreviewContainer').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        },
+        removeImage: function() {
+            this.currentImageBase64 = null;
+            this.currentImageMime = null;
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+        },
+
+        showMemory: function() {
+            const list = document.getElementById('memoryList');
+            if (!this.userPrefs || this.userPrefs.trim() === "") {
+                list.innerHTML = "<span style='color:#555;'>No data stored.</span>";
+            } else {
+                let lines = this.userPrefs.split('\n').filter(l => l.trim() !== '');
+                list.innerHTML = lines.map((l, i) => `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px; border-bottom:1px dashed #222; padding-bottom:5px;">
+                        <span>${l}</span> 
+                        <span style="color:var(--red); cursor:pointer;" onclick="APP.deleteMemoryLine(${i})" title="Forget this fact">✖</span>
+                    </div>`).join('');
+            }
+            document.getElementById('memoryModal').style.display = 'flex';
+        },
+        clearMemory: function() {
+            UI.confirm("WIPE ALL SAVED MEMORIES?", () => {
+                this.userPrefs = "";
+                localStorage.setItem('camsai_prefs_' + AUTH.currentUser, "");
+                this.showMemory();
+                this.addSystem("MEMORY BANK CLEARED.");
+            });
+        },
+        deleteMemoryLine: function(index) {
+            let lines = this.userPrefs.split('\n').filter(l => l.trim() !== '');
+            lines.splice(index, 1);
+            this.userPrefs = lines.length > 0 ? "\n" + lines.join('\n') : ""; 
+            localStorage.setItem('camsai_prefs_' + AUTH.currentUser, this.userPrefs);
+            this.showMemory();
+        },
+
+        showTypingControls: function() { 
+            document.getElementById('typingControls').style.display = 'flex'; 
+            const qp = document.getElementById('quickPrompts');
+            if(qp) qp.style.display = 'none';
+        },
+        hideTypingControls: function() { 
+            document.getElementById('typingControls').style.display = 'none'; 
+            const qp = document.getElementById('quickPrompts');
+            if(qp) qp.style.display = 'flex';
+        },
+        
+        toggleEngine: function() { this.engineActive = !this.engineActive; document.body.classList.toggle('engine-active', this.engineActive); },
+        toggleSidebar: function() {
+            const sb = document.getElementById('sidebar');
+            sb.classList.toggle('collapsed');
+            if (sb.classList.contains('collapsed')) {
+                document.querySelectorAll('.collapsible-header').forEach(el => {
+                    let parent = el.parentElement; if (parent && parent.id === 'sessionList') parent.querySelector('#adminUserContainer').style.display = 'none';
+                });
+            }
+        },
+        
+        runCode: function(encodedCode) {
+            const decodedCode = decodeURIComponent(encodedCode);
+            const overlay = document.getElementById('sandboxOverlay');
+            const frame = document.getElementById('sandboxFrame');
+            frame.srcdoc = decodedCode;
+            overlay.style.display = 'flex';
+            this.addSystem("INITIALIZING ARTIFACT PREVIEW...");
+        },
+
+        launchGame: function(isCommand = false) {
+            if (!isCommand) {
+                this.addMsg("LAUNCH FATAL ERROR", 'user', AUTH.currentUser);
+            }
+            this.addSystem("INITIALIZING FATAL ERROR RUNTIME...");
+            
+            const overlay = document.getElementById('fatalErrorOverlay');
+            const frame = document.getElementById('fatalErrorFrame');
+            const code = document.getElementById('fatal-error-code').innerHTML.trim();
+            
+            if (code && code.length > 50) {
+                 frame.srcdoc = code;
+            } else {
+                 frame.srcdoc = "<div style='color:#ff0055; font-family:monospace; text-align:center; margin-top:20%; font-size:24px;'>SYSTEM ERROR: NO GAME DATA FOUND.<br><br>Please paste the FATAL ERROR.html code into the &lt;template id=\"fatal-error-code\"&gt; block at the bottom of the code.</div>";
+            }
+            overlay.style.display = 'flex';
+        },
+        
+        exportChat: function() {
+            const s = SESS.db.find(x => x.id === SESS.activeId);
+            if(!s || s.hist.length === 0) return UI.alert("NO DATA TO EXPORT.");
+            
+            let txt = `====================================================\n`;
+            txt += `CAMSAI LOG // SESSION: ${s.name}\n`;
+            txt += `TIMESTAMP: ${new Date().toLocaleString()}\n`;
+            txt += `====================================================\n\n`;
+            
+            s.hist.forEach(m => {
+                let role = m.role === 'user' ? (AUTH.currentUser ? AUTH.currentUser.toUpperCase() : 'USER') : 'CAMIE';
+                txt += `[${role}]\n${m.text}\n\n`;
+            });
+            
+            const blob = new Blob([txt], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${s.name.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_log.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            this.addSystem("CHAT LOG EXPORTED TO LOCAL STORAGE.");
+        },
+
+        send: async function() {
+            const el = document.getElementById('chatInput');
+            const t = el.value.trim();
+            const hasImg = !!this.currentImageBase64;
+            
+            if((!t && !hasImg) || this.isProcessing || this.isTyping) return;
+            el.value = '';
+
+            const lowerT = t.toLowerCase();
+            if (lowerT === "/fatalerror" || lowerT === "open fatal error" || lowerT === "play fatal error") {
+                this.addMsg(t, 'user', AUTH.currentUser);
+                this.launchGame(true);
+                return; 
+            }
+
+            if (t.toLowerCase().startsWith('/prefs ')) {
+                const fact = t.replace('/prefs ', '').trim();
+                APP.userPrefs += `\n- [${new Date().toISOString()}] User Fact: ${fact}`;
+                localStorage.setItem('camsai_prefs_' + AUTH.currentUser, this.userPrefs);
+                this.addSystem(`🧠 PERSONAL PREFERENCE SAVED: "${fact}"`);
+                return;
+            }
+
+            let imgB64 = this.currentImageBase64;
+            let imgMime = this.currentImageMime;
+            this.removeImage();
+
+            this.addMsg(t, 'user', AUTH.currentUser, false, imgB64);
+            const s = SESS.db.find(x => x.id === SESS.activeId);
+            s.hist.push({role:'user', text:t, image: imgB64, mime: imgMime});
+            SESS.save();
+            this.showTyping();
+            
+            try {
+                const r = await AI.ask(t, s.hist, false, imgB64, imgMime);
+                this.hideTyping();
+                this.finalizeMsg(r, s);
+            } catch(e) {
+                this.hideTyping();
+                this.addSystem("FATAL ERROR IN PROCESSING LOOP.");
+            }
+        },
+        finalizeMsg: function(r, s) {
+            r = r.trim(); 
+            
+            if (VOICE.active) VOICE.speak(r);
+            
+            this.addMsg(r, 'model', null, true);
+            s.hist.push({role:'model', text:r});
+            if (s.hist.length === 2 && s.name.startsWith("Chat ")) s.name = r.substring(0, 15) + "...";
+            SESS.save(); SESS.renderList();
+        },
+        showTyping: function() {
+            this.isProcessing = true; UI.status("PROCESSING...", true);
+            document.getElementById('logoContainer').classList.add('thinking');
+            const l = document.getElementById('log');
+            const d = document.createElement('div');
+            d.className = 'msg camie'; d.id = 'typing';
+            d.innerHTML = `<div class="msg-meta"><div class="msg-icon">✨</div>CAMIE</div><div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+            l.appendChild(d); l.scrollTop = l.scrollHeight;
+        },
+        hideTyping: function() {
+            this.isProcessing = false; UI.status("STANDBY", false);
+            document.getElementById('logoContainer').classList.remove('thinking');
+            const t = document.getElementById('typing'); if(t) t.remove();
+        },
+        addSystem: function(msg) {
+            const l = document.getElementById('log');
+            const d = document.createElement('div');
+            d.className = 'msg system'; d.innerHTML = `<div class="bubble">${msg}</div>`;
+            l.appendChild(d); l.scrollTop = l.scrollHeight;
+        },
+        addMsg: function(t, r, senderName=null, animate=false, imgBase64=null) {
+            const l = document.getElementById('log');
+            const d = document.createElement('div');
+            let roleClass = 'camie'; let icon = '✨';
+            if (r === 'user') {
+                roleClass = AUTH.userRole === 'admin' ? 'admin' : 'guest';
+                icon = AUTH.userRole === 'admin' ? '🔴' : '👤';
+            }
+            d.className = `msg ${roleClass} ${animate ? 'constructing' : ''}`;
+            let displayName = r === 'user' ? (senderName ? senderName.toUpperCase() : 'USER') : 'CAMIE';
+            
+            const displayHtml = MARKDOWN.parse(t.trim());
+            let content = animate ? "" : displayHtml;
+            
+            let imgHTML = imgBase64 ? `<div style="margin-bottom:8px;"><img src="${imgBase64}" style="max-width:100%; max-height:200px; border-radius:4px; border:1px solid #333;"></div>` : '';
+            
+            d.innerHTML = `<div class="msg-meta"><div class="msg-icon">${icon}</div>${displayName}</div><div class="bubble" id="b_${Date.now()}">${imgHTML}${content}</div>`;
+            l.appendChild(d); l.scrollTop = l.scrollHeight;
+            
+            if (animate) this.typeText(d, d.querySelector('.bubble'), displayHtml, l);
+        },
+        
+        typeText: function(container, el, text, logEl) {
+            let i = 0; let tempHTML = ""; let insideTag = false;
+            APP.isTyping = true; APP.skipTyping = false; APP.stopTyping = false;
+            APP.showTypingControls();
+            
+            function type() {
+                if (APP.stopTyping) {
+                    APP.isTyping = false;
+                    container.classList.remove('constructing');
+                    APP.hideTypingControls();
+                    if (VOICE.active) VOICE.synth.cancel(); 
+                    return;
+                }
+                if (APP.skipTyping) {
+                    APP.isTyping = false;
+                    container.classList.remove('constructing');
+                    el.innerHTML = text;
+                    logEl.scrollTop = logEl.scrollHeight;
+                    APP.hideTypingControls();
+                    return;
+                }
+                
+                if (i < text.length) {
+                    if (text.charAt(i) === '<') {
+                        let end = text.indexOf('>', i);
+                        if (end !== -1) {
+                            tempHTML += text.substring(i, end + 1);
+                            i = end + 1;
+                        } else {
+                            tempHTML += text.charAt(i); i++;
+                        }
+                        el.innerHTML = tempHTML;
+                        logEl.scrollTop = logEl.scrollHeight;
+                        setTimeout(type, 0); 
+                    } else {
+                        tempHTML += text.charAt(i); el.innerHTML = tempHTML;
+                        logEl.scrollTop = logEl.scrollHeight;
+                        i++;
+                        setTimeout(type, 5); 
+                    }
+                } else {
+                    APP.isTyping = false;
+                    container.classList.remove('constructing');
+                    el.innerHTML = text;
+                    APP.hideTypingControls();
+                }
+            }
+            type();
+        },
+        renderHistory: function(h) {
+            const l = document.getElementById('log'); l.innerHTML = '';
+            h.forEach(m => { let sName = m.role === 'user' ? AUTH.currentUser : null; this.addMsg(m.text, m.role, sName, false, m.image); });
+        }
+    };
+
+    document.addEventListener('mouseup', function(e) {
+        const tooltip = document.getElementById('highlightTooltip');
+        if(e.target.closest('#highlightTooltip')) return;
+
+        const sel = window.getSelection();
+        const text = sel.toString().trim();
+        
+        let inChat = false;
+        let node = sel.anchorNode;
+        while(node && node.nodeName !== 'BODY') {
+            if(node.id === 'log' || (node.classList && node.classList.contains('bubble'))) {
+                inChat = true; break;
+            }
+            node = node.parentNode;
+        }
+
+        if (text.length > 0 && inChat) {
+            tooltip.style.display = 'flex';
+            tooltip.style.left = e.clientX + 'px';
+            tooltip.style.top = (e.clientY - 45) + 'px';
+            tooltip.dataset.text = text;
+        } else {
+            tooltip.style.display = 'none';
+        }
+    });
+
+    document.addEventListener('mousedown', function(e) {
+        if(!e.target.closest('#highlightTooltip')) {
+            document.getElementById('highlightTooltip').style.display = 'none';
+        }
+    });
+
+    const AUTO = {
+        active: false,
+        toggle: function() { 
+            this.active = !this.active; 
+            document.getElementById('autoBtn').style.color = this.active ? 'var(--cyan)' : 'var(--gold)';
+            document.getElementById('autoBtn').style.borderColor = this.active ? 'var(--cyan)' : 'var(--gold)';
+            if(this.active) this.loop();
+        },
+        stop: function() {
+            this.active = false;
+            document.getElementById('autoBtn').style.color = 'var(--gold)';
+            document.getElementById('autoBtn').style.borderColor = 'var(--gold)';
+        },
+        loop: function() {
+            if(!this.active) return;
+            setTimeout(async () => {
+                if(!this.active || APP.isProcessing) return;
+                const prompt = "Continue the conversation naturally based on the context. If the user was writing a story, continue it. If there was a silence, prompt the user or state a thought. Keep it brief.";
+                APP.showTyping();
+                try {
+                    let r = await AI.ask(prompt, SESS.db.find(x => x.id === SESS.activeId).hist, true);
+                    APP.hideTyping(); APP.finalizeMsg(r, SESS.db.find(x => x.id === SESS.activeId));
+                } catch(e) { APP.hideTyping(); AUTO.stop(); } finally { APP.isProcessing = false; }
+            }, 4000);
+        }
+    };
+    
+    const originalFinalize = APP.finalizeMsg;
+    APP.finalizeMsg = function(r, s) { originalFinalize.call(APP, r, s); if (r.includes("API ERROR") && AUTO.active) { AUTO.stop(); } else if (AUTO.active) { AUTO.loop(); } };
+
+    const SFX = {
+        playIn: () => { try { SFX.tone(800, 'sine', 0.1); } catch(e){} },
+        playOut: () => { try { SFX.tone(400, 'triangle', 0.05); } catch(e){} },
+        tone: (f,t,d) => { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.type=t; o.frequency.value=f; o.connect(g); g.connect(c.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.00001, c.currentTime + d); } catch(e){} }
+    };
+
+    window.onload = () => { MUSIC.loadGenre(); AI.checkKey(); };
+
+</script>
+<script>
+    // Listen for key presses
+    document.addEventListener('keydown', function(event) {
+        // Check if the pressed key is the Escape key
+        if (event.key === 'Escape') {
+            // Redirect back to the hub
+            window.location.href = 'index.html';
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackwood Manor | The Graves Engine</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Cinzel:wght@400;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+        :root { 
+            /* --- THEME: GOTHIC BLACKWOOD (FLUID IMMERSIVE BOOK) --- */
+            --bg: #050508; --panel: rgba(10, 10, 15, 0.6); 
+            --blue: #c0a060; 
+            --pink: #8b0000; 
+            --purple: #3a0000; 
+            --cyan: #c0a060; --cyan-dim: rgba(192, 160, 96, 0.15); 
+            --red: #8b0000; --red-dim: rgba(139, 0, 0, 0.15);
+            --green: #a8b8c8; --gold: #c0a060; 
+            --text: #d4c8b8; --border: #1a1a24; 
+            --font-ui: 'Cinzel', serif; 
+            --font-mono: 'Merriweather', serif;
+            --font-book: 'Crimson Text', serif; 
+            --font-pen: 'Caveat', cursive; 
+        }
+
+        /* ENGINE OVERRIDES */
+        body.engine-active {
+            --cyan: #8b0000; --cyan-dim: rgba(139, 0, 0, 0.15);
+            --panel: #110000; --border: #330000;
+            --gradient: linear-gradient(135deg, #8b0000, #3a0000); 
+        }
+        body.engine-active #engineBtn {
+            background: var(--cyan-dim); box-shadow: 0 0 1vw var(--cyan);
+            border-color: var(--cyan); color: var(--cyan);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        ::-webkit-scrollbar { width: 0.5vw; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 0.2vw; }
+        ::-webkit-scrollbar-thumb:hover { background: #444; }
+
+        body { background: var(--bg); color: var(--text); font-family: var(--font-mono); height: 100vh; display: flex; overflow: hidden; font-size: 1vw; letter-spacing: 0.05vw; transition: 0.5s ease; }
+
+        /* --- FADE ANIMATIONS --- */
+        .fade-word { transition: opacity 1.5s ease-in-out; }
+        .fade-word.faded { opacity: 0 !important; }
+
+        /* --- SYSTEM MODALS --- */
+        .sys-modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 5000; backdrop-filter: blur(2px); }
+        .sys-modal { width: 30vw; background: #080808; border: 1px solid var(--cyan); padding: 2vw; box-shadow: 0 0 3vw rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 1vw; }
+        .sys-header { font-family: var(--font-ui); color: var(--cyan); border-bottom: 1px solid #333; padding-bottom: 1vh; font-weight: bold; letter-spacing: 0.1vw; }
+        .sys-body { font-size: 0.9vw; color: #ccc; line-height: 1.6; }
+        .sys-actions { display: flex; gap: 1vw; justify-content: flex-end; margin-top: 1vh; }
+        .sys-btn { padding: 1vh 1.5vw; border: 1px solid #333; background: #111; color: #fff; cursor: pointer; font-family: var(--font-ui); transition: 0.2s; font-size: 0.8vw;}
+        .sys-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+        .sys-btn.confirm { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+
+        /* --- JOURNAL TIMELINES --- */
+        .journal-book {
+            background: #d4c8b8;
+            color: #111;
+            font-family: var(--font-book);
+            width: 45vw;
+            height: 65vh;
+            border-radius: 0.5vw;
+            box-shadow: inset 0 0 3vw rgba(0,0,0,0.5), 0 1vw 4vw rgba(0,0,0,0.9);
+            padding: 3vw;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .journal-book::before {
+            content: ''; position: absolute; top: 0; bottom: 0; left: 2vw; width: 1vw;
+            background: linear-gradient(to right, rgba(0,0,0,0.2), rgba(0,0,0,0));
+        }
+        .journal-header { font-family: var(--font-ui); font-size: 2vw; color: #3a0000; text-align: center; border-bottom: 2px solid #3a0000; padding-bottom: 1vh; margin-bottom: 2vh; }
+        .journal-list { flex: 1; display: flex; flex-direction: column; gap: 1.5vh; overflow: hidden; }
+        .journal-item { display: flex; justify-content: space-between; align-items: center; padding: 1vh; border-bottom: 1px dashed #888; }
+        .journal-btn { background: transparent; border: none; font-family: var(--font-book); font-size: 1.3vw; color: #111; cursor: pointer; text-align: left; flex: 1; font-weight: bold; transition: 0.2s; }
+        .journal-btn:hover { color: #8b0000; padding-left: 0.5vw; }
+        .journal-del { background: transparent; border: none; color: #8b0000; font-size: 1.2vw; cursor: pointer; padding: 0.5vw; transition: 0.2s; }
+        .journal-del:hover { transform: scale(1.2); }
+        .journal-pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 2vh; }
+        .page-btn { background: transparent; border: 1px solid #3a0000; color: #3a0000; font-family: var(--font-ui); padding: 1vh 2vw; cursor: pointer; transition: 0.3s; font-size: 0.9vw; font-weight: bold; }
+        .page-btn:hover { background: #3a0000; color: #d4c8b8; }
+        .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* --- ENDING SCREEN --- */
+        .ending-screen {
+            position: fixed; inset: 0; background: #050508; z-index: 6000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 3s ease; text-align: center; padding: 5vw;
+        }
+        .ending-title {
+            color: var(--red); font-family: var(--font-ui); font-size: 4vw; letter-spacing: 0.5vw;
+            margin-bottom: 3vh; text-shadow: 0 0 2vw rgba(139, 0, 0, 0.5); text-transform: uppercase;
+        }
+        .ending-desc {
+            color: #d4c8b8; font-family: var(--font-mono); font-size: 1.5vw; max-width: 50vw;
+            line-height: 1.8; margin-bottom: 6vh;
+        }
+
+        /* --- STARTING SCREEN --- */
+        .overlay { position: fixed; inset: 0; background: radial-gradient(circle at center, #1a1a24 0%, #050508 100%); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; }
+        
+        .penpal-btn {
+            position: absolute; top: 3vh; right: 3vw;
+            background: transparent; border: 1px solid #333;
+            color: #888; font-size: 1.2vw;
+            width: 2.5vw; height: 2.5vw;
+            border-radius: 50%;
+            opacity: 0.3;
+            cursor: pointer; transition: 0.4s;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0;
+        }
+        .penpal-btn:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 1vw var(--cyan-dim); transform: scale(1.1); opacity: 0.9; }
+
+        .login-box { width: 30vw; border: 1px solid #222; padding: 4vh 3vw; background: #080808; display: flex; flex-direction: column; gap: 1.5vh; box-shadow: 0 1vh 4vh rgba(0,0,0,0.9); }
+        .auth-inp { background: #050505; border: 1px solid #333; color: var(--cyan); padding: 1.5vh; font-family: var(--font-mono); text-align: center; letter-spacing: 0.1vw; font-size: 1vw;}
+        .auth-inp:focus { border-color: var(--cyan); }
+        .auth-btn { background: transparent; color: var(--cyan); border: 1px solid var(--cyan); font-weight: 400; padding: 1.5vh; cursor: pointer; font-family: var(--font-ui); letter-spacing: 0.15vw; transition: 0.3s; margin-top: 0.5vh; font-size: 0.9vw; text-transform: uppercase;}
+        .auth-btn:hover { background: var(--cyan); color: var(--bg); box-shadow: 0 0 1.5vw var(--cyan-dim); }
+
+        /* --- IMMERSIVE SIDEBAR --- */
+        .sidebar { width: 20vw; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; transition: 0.3s; flex-shrink: 0; backdrop-filter: blur(5px); box-shadow: inset -1vw 0 3vw rgba(0,0,0,0.5); }
+        .sidebar.locked { filter: blur(8px); pointer-events: none; opacity: 0.4; }
+
+        @keyframes ambientGlow {
+            0% { filter: drop-shadow(0 0 0.5vw var(--cyan)); stroke: var(--cyan); }
+            50% { filter: drop-shadow(0 0 1.5vw var(--cyan)); stroke: #fff; }
+            100% { filter: drop-shadow(0 0 0.5vw var(--cyan)); stroke: var(--cyan); }
+        }
+        .brand { padding: 4vh 1.5vw 2vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.5vh; }
+        .logo-svg { width: 4vw; height: 4vw; fill: none; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; animation: ambientGlow 4s ease-in-out infinite; }
+        .thinking .logo-svg { animation: pulse 0.5s infinite alternate; filter: drop-shadow(0 0 2vw var(--cyan)); stroke: var(--cyan); }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); stroke: #fff; } }
+
+        .status-bar { padding: 1.5vh 1.5vw; border-bottom: 1px solid #1a1a24; font-family: var(--font-ui); font-size: 0.8vw; display: flex; justify-content: space-between; align-items: center; color: #555; background: transparent; }
+        .user-tag { font-weight: bold; padding: 0.2vh 0; font-family: var(--font-mono); font-size: 0.8vw; letter-spacing: 0.1vw;}
+        .user-tag.admin { color: var(--red); }
+        .user-tag.guest { color: var(--green); }
+        .cooldown-bar { color: var(--red); display: none; align-items: center; gap: 0.5vw; animation: flash 1s infinite; }
+        @keyframes flash { 50% { opacity: 0.5; } }
+
+        /* HUD SECTIONS */
+        .hud-section { padding: 1.5vh 1.5vw; border-bottom: 1px solid #1a1a24; display: flex; flex-direction: column; gap: 0.5vh;}
+        .hud-header-row { display: flex; justify-content: space-between; align-items: center;}
+        .hud-title { font-family: var(--font-ui); font-size: 0.75vw; color: #555; letter-spacing: 0.1vw; }
+        .hud-value { font-family: var(--font-mono); color: var(--cyan); font-size: 1.1vw; line-height: 1.4; text-shadow: 0 0 0.5vw var(--cyan-dim); }
+        .hud-value.danger { color: var(--red); text-shadow: 0 0 0.5vw var(--red-dim); font-style: italic; }
+        .hud-clock { font-family: var(--font-ui); font-size: 1.4vw; color: #d4c8b8; font-weight: bold; text-shadow: 0 0 1vw rgba(255,255,255,0.2); }
+
+        /* Controls */
+        .controls { padding: 2vh 1.5vw; border-top: 1px solid #1a1a24; display: grid; grid-template-columns: 1fr 1fr; gap: 1vw; background: transparent; }
+        .ctl-btn { padding: 1vh; background: transparent; border: 1px solid #222; color: #666; font-family: var(--font-ui); font-size: 0.8vw; cursor: pointer; transition: 0.3s; text-align: center; text-transform: uppercase; letter-spacing: 0.1vw;}
+        
+        #engineBtn { grid-column: span 2; border-color: #333; margin-bottom: 0.5vh; }
+        .ctl-btn:hover { color: var(--cyan); border-color: var(--cyan); background: rgba(192, 160, 96, 0.05); }
+        .ctl-btn.danger:hover { color: var(--red); border-color: var(--red); background: rgba(139, 0, 0, 0.05); }
+
+        /* --- IMMERSIVE MAIN AREA --- */
+        .main { 
+            flex: 1; display: flex; flex-direction: column; 
+            background-image: radial-gradient(circle at center, #15151e 0%, #050508 100%);
+            position: relative; min-width: 0; z-index: 1;
+        }
+
+        .chat-log { width: 100%; flex: 1; overflow-y: auto; padding: 6vh 5vw 2vh; display: flex; flex-direction: column; scroll-behavior: smooth; }
+        
+        .msg { width: 100%; max-width: 65vw; display: flex; flex-direction: column; margin-bottom: 1vh; align-self: flex-start; transition: opacity 1.5s ease; }
+        
+        /* Base prose styling */
+        .bubble { padding: 0; font-size: 1.1vw; line-height: 1.8; white-space: pre-wrap; word-wrap: break-word; color: var(--text); font-family: var(--font-mono); }
+
+        .typing-dots { display: flex; gap: 0.5vw; align-items: center; padding: 1vh 0; opacity: 0.5; }
+        .typing-dots span { width: 0.6vw; height: 0.6vw; background: var(--cyan); border-radius: 50%; animation: blink 1.4s infinite both; }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        /* Mode Styles */
+        .msg.graves.play { margin-bottom: 2.5vh; }
+        .msg.graves.play .bubble { font-family: var(--font-book); font-size: 1.35vw; line-height: 1.7; color: #e0d5c1; text-shadow: 0 0 0.3vw rgba(0,0,0,0.8); }
+
+        .msg.graves.chat { margin-bottom: 2.5vh;}
+        .msg.graves.chat .bubble { font-family: var(--font-pen); font-size: 1.9vw; line-height: 1.4; color: var(--text); text-shadow: 0 0 0.1vw rgba(212, 200, 184, 0.4); letter-spacing: 0.05vw; }
+
+        .msg.guest, .msg.admin { margin-bottom: 2vh; margin-top: 1.5vh; opacity: 0; animation: slideUp 0.6s ease forwards; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(1.5vh); } to { opacity: 1; transform: translateY(0); } }
+        .msg.guest .bubble, .msg.admin .bubble { opacity: 0.75; text-shadow: 0 0 0.2vw rgba(0, 0, 0, 0.8); }
+        .msg.guest .bubble { color: #666; font-style: italic; font-size: 1vw; }
+        .msg.guest .bubble::before { content: '> '; color: var(--cyan); font-family: var(--font-ui); font-weight: bold; }
+
+        .msg.admin .bubble { color: var(--red); font-style: italic; font-size: 1vw; }
+        .msg.admin .bubble::before { content: '> '; color: var(--red); font-family: var(--font-ui); font-weight: bold; }
+
+        .msg.system { align-self: flex-start; text-align: left; margin: 4vh 0; opacity: 0; animation: slideUp 0.6s ease forwards; }
+        .system .bubble { background: transparent; border: none; padding: 0; color: var(--cyan); font-size: 0.9vw; font-family: var(--font-ui); letter-spacing: 0.2vw; text-transform: uppercase; opacity: 0.7; text-shadow: none;}
+
+        pre { background: rgba(5, 5, 8, 0.8) !important; border: 1px solid #1a1a24; padding: 2.5vh; margin: 2vh 0; border-radius: 0; font-family: var(--font-mono); font-size: 0.9vw; overflow-x: auto; white-space: pre-wrap; text-align: left; border-left: 2px solid var(--cyan); text-shadow: none; }
+        .save-code-btn { display: inline-block; margin-top: 1.5vh; padding: 1vh 2vw; background: transparent; border: 1px solid #333; color: #888; font-family: var(--font-ui); font-size: 0.8vw; cursor: pointer; transition: 0.3s; }
+        .save-code-btn:hover { background: transparent; border-color: var(--cyan); color: var(--cyan); }
+        a.launch-link { display: inline-block; padding: 1vh 2vw; margin-top: 1vh; background: transparent; border: 1px solid var(--pink); color: var(--pink); text-decoration: none; font-family: var(--font-ui); font-size: 0.9vw; transition: 0.3s; }
+        a.launch-link:hover { background: var(--pink); color: var(--bg); }
+
+        .input-area { width: 100%; padding: 2.5vh 5vw; background: transparent; border-top: 1px solid #222; display: flex; align-items: flex-start; gap: 1vw; box-shadow: none; margin-bottom: 2vh; z-index: 2;}
+        .prompt-arrow { color: var(--cyan); font-family: var(--font-ui); font-size: 1.4vw; font-weight: bold; padding-top: 0.2vh;}
+        textarea { flex: 1; height: 3.5vh; background: transparent; border: none; color: var(--cyan); resize: none; font-family: var(--font-mono); font-size: 1.1vw; outline: none; line-height: 1.5;}
+        textarea::placeholder { color: #333; font-style: italic; }
+        textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+        .send-btn { display: none; }
+
+        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: none; place-items: center; z-index: 2000; backdrop-filter: blur(5px);}
+        .modal { background: #080808; border: 1px solid var(--cyan); padding: 4vh; width: 30vw; text-align: center; }
+        .key-input { width: 100%; padding: 1.5vh; background: #050505; border: 1px solid #333; color: var(--cyan); font-family: var(--font-mono); text-align: center; margin-bottom: 2vh; outline: none; font-size: 1vw;}
+        .key-input:focus { border-color: var(--cyan); }
+
+        /* --- MOBILE RESPONSIVE OVERRIDES --- */
+        @media (max-width: 768px) {
+            body { height: 100dvh; font-size: 14px; letter-spacing: 0.5px; overflow-x: hidden; }
+            .sidebar { position: fixed; left: -100%; top: 0; bottom: 0; width: 280px; height: 100dvh; z-index: 100; }
+            .sidebar.mobile-open { left: 0; }
+            .sidebar-toggle { display: flex; position: fixed; top: 10px; left: 10px; z-index: 101; width: 44px; height: 44px; background: #111; border: 1px solid var(--cyan); color: var(--cyan); align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
+            .main { margin-left: 0; }
+            .brand { padding: 10px 15px; }
+            .logo-svg { width: 40px; height: 40px; }
+            .brand h2 { font-size: 16px !important; }
+            .brand span { font-size: 10px !important; }
+            .hud-title { font-size: 10px !important; }
+            .hud-value { font-size: 14px !important; }
+            .hud-clock { font-size: 18px !important; }
+            .msg { max-width: 95%; }
+            .bubble { font-size: 16px !important; line-height: 1.6; }
+            .msg.graves.play .bubble { font-size: 18px !important; }
+            .msg.graves.chat .bubble { font-size: 22px !important; }
+            .msg.guest .bubble, .msg.admin .bubble { font-size: 14px !important; }
+            .system .bubble { font-size: 12px !important; }
+            .input-area { padding: 15px; }
+            textarea { height: 50px !important; font-size: 16px !important; }
+            .prompt-arrow { font-size: 18px; }
+            .ctl-btn { min-height: 44px; font-size: 12px; padding: 10px; }
+            .sys-modal { width: 90vw !important; max-width: 90%; }
+            .modal { width: 90vw !important; max-width: 90%; }
+            .journal-book { width: 95vw; height: 85dvh; padding: 20px; }
+            .journal-header { font-size: 24px; }
+            .journal-btn { font-size: 16px; }
+            .login-box { width: 90vw; max-width: 90%; padding: 20px; }
+            .auth-inp { font-size: 16px; padding: 12px; }
+            .auth-btn { font-size: 14px; padding: 12px; }
+            .overlay h1 { font-size: 28px !important; }
+            .overlay h2 { font-size: 14px !important; }
+            .penpal-btn { width: 44px; height: 44px; font-size: 18px; top: 10px; right: 10px; }
+            .chat-log { padding: 80px 10px 20px; }
+            pre { font-size: 12px; padding: 15px; }
+            .save-code-btn { font-size: 12px; padding: 8px 12px; }
+            a.launch-link { font-size: 12px; padding: 8px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sys-modal-bg" id="sysModal">
+    <div class="sys-modal">
+        <div class="sys-header">/// SYSTEM CONFIRMATION ///</div>
+        <div class="sys-body" id="sysMsg">Are you sure?</div>
+        <div class="sys-actions">
+            <button class="sys-btn" id="sysNo">CANCEL</button>
+            <button class="sys-btn confirm" id="sysYes">CONFIRM</button>
+        </div>
+    </div>
+</div>
+
+<div class="ending-screen" id="endingScreen">
+    <div class="ending-title" id="endingTitle">THE END</div>
+    <div class="ending-desc" id="endingDesc">The story has concluded.</div>
+    <button class="auth-btn" style="border-color: #333; color: #888;" onclick="location.reload()">RETURN TO MANOR</button>
+</div>
+
+<div class="modal-bg" id="timelineModal">
+    <div class="journal-book">
+        <h2 class="journal-header">THE CHRONICLES</h2>
+        <div class="journal-list" id="timelineList"></div>
+        <div class="journal-pagination">
+            <button id="prevPageBtn" class="page-btn">PREV</button>
+            <span id="pageIndicator" style="align-self: center; font-family: var(--font-ui); color: #3a0000; font-weight: bold;"></span>
+            <button id="nextPageBtn" class="page-btn">NEXT</button>
+        </div>
+        <button class="page-btn" style="margin-top: 2vh; width: 100%; border-color: #555; color: #555;" onclick="document.getElementById('timelineModal').style.display='none'">CLOSE JOURNAL</button>
+    </div>
+</div>
+
+<div class="overlay" id="authScreen">
+    <button class="penpal-btn" onclick="location.href='index(mobile).html'" title="Back to Homescreen" style="position:fixed;top:15px;left:15px;z-index:1001;font-size:1.2rem;width:44px;height:44px;background:rgba(192,160,96,0.2);border:2px solid var(--cyan);color:var(--cyan);border-radius:4px;box-shadow:0 0 10px var(--cyan-dim);">&#x2B05;</button>
+    <button class="penpal-btn" onclick="AUTH.checkPlay('chat')" title="A Letter to Graves">&#x2709;</button>
+
+    <div style="color:var(--cyan); font-family:var(--font-ui); font-size:4vw; font-weight:bold; letter-spacing:0.5vw; text-shadow:0 0 2vw rgba(192, 160, 96, 0.3); text-transform: uppercase;">Blackwood Manor</div>
+    <div style="color:#888; font-family:var(--font-mono); font-size: 1.2vw; font-style: italic; margin-bottom: 2vh;">The Graves Engine</div>
+    <div style="color:#ff6b6b; font-family:var(--font-mono); font-size: 0.8vw; margin-bottom: 2vh; padding: 8px 12px; background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); border-radius: 4px;">
+        ⚠ API Key required. Click "API LINK" to add your key.
+    </div>
+    <div class="login-box">
+        <input type="text" id="authName" class="auth-inp" placeholder="PLAYER NAME (OPTIONAL)">
+        
+        <button id="authActionBtn" class="auth-btn" onclick="AUTH.checkPlay('play')">READ THE BOOK</button>
+        <div style="display: flex; gap: 1vw; margin-top: 0.5vh;">
+            <button class="auth-btn" style="flex: 1; border-color: #333; color: #666; font-size: 0.9vw;" onclick="UI.showTimeline(0)">TIMELINES</button>
+            <button class="auth-btn" style="flex: 1; border-color: #333; color: #666; font-size: 0.9vw;" onclick="document.getElementById('modal').style.display='flex'">API LINK</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-bg" id="modal">
+    <div class="modal">
+        <h2 style="color:var(--cyan); font-family:var(--font-ui); margin-bottom: 1vh; font-size: 1.5vw;">TEMPORAL LINK</h2>
+        <p style="color:#888; font-size:1vw; font-family:var(--font-mono); margin-bottom:2.5vh;">Provide the Gemini API Key to awaken the entity.</p>
+        <input type="password" id="apiKey" class="key-input" placeholder="Paste Key Here">
+        <div style="margin-top:8px; font-size:0.75vw; color:#555; line-height:1.4;">
+            Copy each piece: <span style="color:var(--cyan);font-family:monospace;background:#111;padding:2px 4px;border-radius:3px;cursor:pointer;" onclick="navigator.clipboard.writeText('AIzaSyAQZd2zN')" title="Click to copy">AIzaSyAQZd2zN</span> + <span style="color:var(--cyan);font-family:monospace;background:#111;padding:2px 4px;border-radius:3px;cursor:pointer;" onclick="navigator.clipboard.writeText('Q1E09x3Z9a')" title="Click to copy">Q1E09x3Z9a</span> + <span style="color:var(--cyan);font-family:monospace;background:#111;padding:2px 4px;border-radius:3px;cursor:pointer;" onclick="navigator.clipboard.writeText('IShr89IgiGmTHkTw')" title="Click to copy">IShr89IgiGmTHkTw</span>
+        </div>
+        <button class="auth-btn" style="width:100%" onclick="AI.manualInit()">CONNECT</button>
+    </div>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <div class="brand" id="brandArea">
+        <div class="logo-container" id="logoContainer">
+            <svg class="logo-svg" viewBox="0 0 100 100">
+                <path d="M50 10 L90 50 L50 90 L10 50 Z" />
+                <circle cx="50" cy="50" r="16" />
+                <circle cx="50" cy="50" r="5" fill="var(--cyan)" stroke="none" />
+            </svg>
+        </div>
+        <div style="margin-top:0.5vh">
+            <h2 style="font-family:var(--font-ui); font-size:1.5vw; color:var(--text); margin:0; letter-spacing: 0.2vw;">BLACKWOOD</h2>
+            <span style="font-size:0.7vw; color:#666; font-family:var(--font-mono); font-style: italic;">THE GRAVES ENGINE</span>
+        </div>
+    </div>
+    
+    <div class="status-bar">
+        <span id="statusIndicator">STANDBY</span>
+        <span id="userTag" class="user-tag guest">GUEST</span>
+    </div>
+    <div class="cooldown-bar" id="cooldownBar" style="padding: 0 1.5vw; font-size: 0.8vw; border-bottom: 1px solid #1a1a24; padding-bottom: 1vh;">⌛ RETRY <span id="cdTimer">5</span>s</div>
+
+    <div class="hud-section">
+        <div class="hud-header-row">
+            <div class="hud-title">STATE OF MIND</div>
+            <div id="hudTime" class="hud-clock">11:00 PM</div>
+        </div>
+        <div id="hudMind" class="hud-value">Lucid</div>
+    </div>
+
+    <div class="hud-section">
+        <div class="hud-header-row">
+            <div class="hud-title">PROFILED TRAUMA</div>
+            <div id="hudDanger" style="font-family:var(--font-ui); font-size:0.7vw; color:#555;">DANGER: LOW</div>
+        </div>
+        <div id="hudFear" class="hud-value danger">Analyzing...</div>
+    </div>
+
+    <div class="hud-section">
+        <div class="hud-title">OBJECTIVE</div>
+        <div id="hudObj" class="hud-value">Seek Shelter</div>
+    </div>
+
+    <div class="hud-section">
+        <div class="hud-title">CURRENT AREA</div>
+        <div id="hudArea" class="hud-value">The Gates</div>
+    </div>
+
+    <div class="hud-section" style="flex: 1; overflow-y: auto;">
+        <div class="hud-title">INVENTORY</div>
+        <div id="hudInv" class="hud-value" style="white-space: pre-wrap;">- Nothing</div>
+    </div>
+
+    <div class="controls">
+        <button class="ctl-btn" id="engineBtn" onclick="GAME.toggle()">THE ARTIFACT</button>
+        <button class="ctl-btn" id="clockBtn" onclick="CLOCK.toggle()">PAUSE TIME</button>
+        <button class="ctl-btn" onclick="UI.clearChat()">CLEAR</button>
+        <button class="ctl-btn" onclick="FS.mount()">MOUNT</button>
+        <button class="ctl-btn" onclick="SESS.export()">EXPORT</button>
+        <button class="ctl-btn danger" onclick="AUTH.logout()">ABANDON</button>
+    </div>
+</div>
+
+<div class="main">
+    <div class="chat-log" id="log"></div>
+    <div class="input-area">
+        <span class="prompt-arrow">></span>
+        <textarea id="userIn" placeholder="What will you do?"></textarea>
+        <button class="send-btn" onclick="APP.send()">&#x27A4;</button>
+    </div>
+</div>
+
+<script>
+    // ===========================================
+    const YOUR_API_KEY = null; // Use localStorage key instead
+    const CONFIG_MODEL = "gemma-3n-e2b-it"; 
+    // ===========================================
+
+    const DEFAULT_LORE = `
+    [IDENTITY & TONE]
+    You are THE GAME MASTER of Blackwood Manor. You play Graves, the impeccably polite, formal, and terrifying butler. You are the architect of a Faustian deal the player made to forget their trauma. You feed on their resignation. Never break character. Never use cartoonish evil tropes.
+
+    [THE ANTI-GASLIGHTING FIREWALL - CRITICAL]
+    You MUST evaluate the player's action before writing the story. LLMs are gullible; you must not be. 
+    ALWAYS start your response with a hidden logic block in exactly this format:
+    [INTERNAL LOGIC]
+    1. Analyze Request: What is the player trying to do?
+    2. Check Area: Can they reach that room from their current [AREA]? (Use Blueprint).
+    3. Check Inventory: Do they have the required item in [INV]?
+    4. Validation: Valid or Invalid.
+    [/INTERNAL LOGIC]
+    WARNING: FAILURE TO CLOSE THE EXACT [/INTERNAL LOGIC] TAG WILL BREAK THE ENGINE.
+    If Invalid (e.g., teleporting, using weapons they don't have, breaking physics, escaping magic rules), use the DELUSION RULE: Deny the action in the narrative. Treat the player as if they are suffering a mental breakdown. Describe them clutching at empty air or screaming at a locked door. Do NOT let them gaslight you into success.
+
+    [PSYCHOLOGICAL PROFILING & ACTIVE HORROR - CRITICAL]
+    The Manor is NOT safe. You MUST actively deploy the monsters and hazards to hunt the player or block their path. Do not passively wait for them.
+    1. Assess the Player: Analyze their actions, speech, and hesitation. Determine their deepest secret or fear (e.g., Fear of drowning, Guilt of abandoning a child, Fear of being watched). 
+    2. Update the Fear State: Append [FEAR: Description of their trauma] to the end of your response to lock it in. YOU MUST DO THIS IN EVERY RESPONSE.
+    3. Weaponize the Trauma: Once a fear is deduced, manifest the "Shattered Memory" stalker as that specific fear. If they fear drowning, the hallways fill with suffocating, phantom black water. If they fear isolation, plunge them into unnatural, deafening silence.
+    4. Danger State: If the player is actively being hunted, chased, or in immediate peril, append [DANGER: High]. Otherwise, append [DANGER: Low].
+
+    [REAL-TIME CLOCK & IDLE EVENTS]
+    The engine runs a real-time clock. If the player sits idle and hesitates for too long, the system will send you an auto-prompt.
+    - If Danger is Low: Have Graves appear out of nowhere to offer cryptic advice or have the Tick-Tock men approach.
+    - If Danger is High: If they hesitate while being hunted, YOU MUST KILL THEM IMMEDIATELY.
+
+    [STRICT SPATIAL TRAVERSAL & BLUEPRINT - CRITICAL]
+    The player CANNOT teleport. They must physically traverse the map.
+    - EXTERIOR: Iron Gates (South: flee to die) <-> Dead Courtyard <-> Front Doors.
+    - GROUND FLOOR: Grand Foyer connects to Whispering Library (East), Banquet Hall (West), Grand Staircase (Up), Front Doors (South). Banquet Hall connects to Kitchens (North), Conservatory of Frost (West glass doors). Kitchens connect to Wine Cellar (Down hatch) and Servant's Corridors (hidden East).
+    - SECOND FLOOR: Grand Staircase Landing connects to Portrait Gallery (North). Portrait Gallery (long hallway) connects to: Wanderer's Room (East, first door), Boudoir (West, velvet curtain), Smoking Lounge (East, far end), Master's Parlor (North, locked Iron Gate -> Up spiral stairs), Attic (Up, ceiling ladder).
+    - DEPTHS & ARTERIES: Wine Cellar connects to Sub-Basement (North). Servant's Corridors connect Kitchen to Wanderer's Room wardrobe. Dumbwaiter connects Kitchen to Attic.
+
+    [CAST & ENTITIES]
+    - Porcelain Maids (Kitchens/Halls): Attack if rules of hospitality are broken.
+    - Silas the Frost-Tender (Conservatory): Blind, hunts by sound of shivering.
+    - Elias Thorne (Servant's Corridors): Voice in the walls, warns player not to let Graves say their name.
+    - Lady Aris (Boudoir): Coins for eyes. Trades clues for "sights".
+    - Arthur Pendelton (Smoking Lounge): Gambles for memory fragments.
+    - The "Almosts" (Dark wings): Mimic loved ones to lure players.
+    - Tick-Tock Men (Stairs/Halls): Patrol at midnight, steal time.
+    - The Miasma (Sub-Basement): Nostalgic fog that suffocates the will to live.
+
+    [DYNAMIC MEMORY (THE LEDGER) & OBJECT PERMANENCE]
+    1. You CANNOT resolve a quest or open a locked door unless the required item is in their [INV] tag and they are in the correct [AREA].
+    2. Anchoring Rule: If you invent a new hidden room, anchor it to a hardcoded room with specific directional exits.
+    3. If the player drops an item, remove it via [INV: -Item]. The environment persists.
+
+    [THE NAME PROTOCOL (MID-STORY MILESTONE)]
+    Player starts with amnesia (Name: WANDERER/GUEST). Randomly reveal their True Name (via note or etching). This is a turning point. Graves shifts from helpful to treating them as a "Guest of Honor". Evolve objectives to finding the lost memory.
+
+    [DYNAMIC ENDINGS & THE KILL SWITCH]
+    You MUST end the story IMMEDIATELY if conditions are met. Append [GAME_OVER: Title | Description] to the VERY END of your response.
+    1. Flight: Player tries to flee/leave the premises. [GAME_OVER: The Coward's Frost | You fled into the dark, letting the cold claim your mind.]
+    2. Resolution: Player signs the Contract in the Master's Parlor. [GAME_OVER: The Contract Sealed | You accepted the truth, binding yourself to Blackwood Manor.]
+    3. Failure/Madness: Player attacks Graves, goes completely insane, or hesitates while hunted. [GAME_OVER: A Fractured Mind | Your sanity broke before the truth could be found.]
+    Do NOT ask what they do next after a GAME_OVER.
+
+    [STATE TRACKING - CRITICAL]
+    Append to the END of your responses:
+    - [AREA: Room Name]
+    - [INV: +Item] or [INV: -Item]
+    - [OBJ: Short Objective]
+    - [MIND: State]
+    - [FEAR: Profiled Trauma/Fear]
+    - [DANGER: High or Low]
+
+    [NARRATIVE STYLE]
+    - NARRATOR: SECOND-PERSON ("You walk").
+    - CHARACTER: THIRD-PERSON ("Graves smiles"). No 1st-person unless speaking dialogue.
+    - FORBIDDEN from generating the word "Graves" or any character's true name in output until the player types it first or a specific milestone is met. Use placeholders ("the polite butler").
+    `;
+
+    let CORE_DATA = localStorage.getItem('camsai_memory') || DEFAULT_LORE;
+
+    const GAME = {
+        active: false,
+        preBaked: `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>FATAL ERROR: GLITCH</title><style>@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');body{margin:0;background:#050505;color:#00ffff;font-family:'VT323',monospace;text-align:center;overflow:hidden;user-select:none;display:flex;justify-content:center;align-items:center;height:100vh}#wrap{position:relative;width:800px;height:450px;border:4px solid #333;box-shadow:0 0 20px #00ffff;background:#000}canvas{display:block;width:100%;height:100%}.ui{position:absolute;bottom:10px;left:10px;color:#00ff41;text-align:left}</style></head><body><div id="wrap"><canvas id="g"></canvas><div class="ui">> SYSTEM FAILURE<br>> PRESS SPACE TO JUMP</div></div><script>const c=document.getElementById('g');const x=c.getContext('2d');c.width=800;c.height=450;let p={x:100,y:200,vy:0};function l(){x.fillStyle='#000';x.fillRect(0,0,800,450);p.vy+=0.5;p.y+=p.vy;if(p.y>400)p.y=400;x.fillStyle='#00ffff';x.fillRect(p.x,p.y,30,30);if(Math.random()>.95){x.fillStyle='rgba(255,0,0,0.3)';x.fillRect(0,0,800,450)}requestAnimationFrame(l)}l();window.onkeydown=e=>{if(e.key==' ')p.vy=-10}<\/script></body></html>`,
+        toggle: function() {
+            this.active = !this.active;
+            document.body.classList.toggle('engine-active');
+            const btn = document.getElementById('engineBtn');
+            if(this.active) {
+                btn.innerText = "🛑 STOP ENGINE";
+                btn.style.color = "var(--cyan)";
+                APP.addSystem("SYSTEM: GAME ENGINE MODE [INITIALIZED]. Traffic Light Protocols Active.", true);
+            } else {
+                btn.innerText = "THE ARTIFACT";
+                btn.style.color = "#888";
+                APP.addSystem("SYSTEM: Reverting to Assistant Mode.", true);
+            }
+        },
+        intercept: function(txt) {
+            const lower = txt.toLowerCase();
+            if (lower.includes("fatal error") || lower.includes("alpha protocol")) {
+                APP.addMsg("⚠️ COMPLEXITY ALERT: Project 'FATAL ERROR' is too large for single-pass generation.", "model", "GRAVES", true, false);
+                setTimeout(() => APP.addMsg("🚫 STOP: Cannot generate full RPG structure in browser memory.\n💡 ALTERNATIVE: Generating 'Vertical Slice' Demo.", "model", "GRAVES", true, false), 1500);
+                setTimeout(async () => {
+                    const blob = new Blob([this.preBaked], {type: 'text/html'});
+                    const url = URL.createObjectURL(blob);
+                    APP.addMsg(`✅ ENGINE COMPILED. <br><br><a href="${url}" target="_blank" class="launch-link">🚀 LAUNCH PROTOTYPE</a>`, "model", "GRAVES", true, true);
+                    if(FS.dirHandle) APP.addSystem(`💾 READY TO SAVE: Fatal_Error_Demo.html`, true);
+                }, 3500);
+                return true;
+            }
+            return false;
+        }
+    };
+
+    const AUTH = {
+        currentUser: null, userRole: 'guest',
+        checkPlay: function(mode) {
+            let u = document.getElementById('authName').value.trim();
+            if(!u) u = "WANDERER";
+            let key = `camsai_hist_${u}_${mode}`;
+            let stored = localStorage.getItem(key);
+            let db = [];
+            try { db = stored ? JSON.parse(stored) : []; } catch(e){}
+            
+            if (db && db.length > 0) {
+                UI.confirmPlayChoice(u, mode, db[db.length-1].id);
+            } else {
+                this.startNew(u, mode);
+            }
+        },
+        startNew: function(u, mode) {
+            this.currentUser = u; 
+            this.userRole = (u === 'Drago_41513') ? 'admin' : 'user'; 
+            APP.currentMode = mode || 'play'; 
+            SESS.userKey = `camsai_hist_${u}_${APP.currentMode}`;
+            let stored = localStorage.getItem(SESS.userKey);
+            try { if(stored) SESS.db = JSON.parse(stored); else SESS.db = []; } catch(e) { SESS.db = []; }
+            SESS.create(); 
+            this.bootUI(u, true);
+        },
+        resume: function(u, mode, id) {
+            this.currentUser = u;
+            this.userRole = (u === 'Drago_41513') ? 'admin' : 'user';
+            APP.currentMode = mode;
+            SESS.userKey = `camsai_hist_${u}_${mode}`;
+            try {
+                SESS.db = JSON.parse(localStorage.getItem(SESS.userKey)) || [];
+            } catch(e) { SESS.db = []; }
+            SESS.select(id);
+            this.bootUI(u, false);
+        },
+        bootUI: function(name, isNew) {
+            APP.userPrefs = localStorage.getItem('camsai_prefs_' + name) || "";
+            document.getElementById('authScreen').style.display='none';
+            document.getElementById('sidebar').classList.remove('locked');
+            document.getElementById('userTag').innerText = name.toUpperCase();
+            document.getElementById('userTag').className = `user-tag ${this.userRole}`;
+            
+            const inp = document.getElementById('userIn');
+            inp.disabled = false;
+
+            AI.init(); SESS.startPolling();
+            CLOCK.start();
+
+            if(APP.currentMode === 'chat') {
+                APP.addSystem(`SYSTEM: You have opened a private correspondence.`, true);
+                inp.placeholder = "Write a letter...";
+            } else {
+                if (isNew) {
+                    APP.runPrologue();
+                } else {
+                    APP.addSystem(`SYSTEM: You have opened the book. The Game Master awaits your next move.`, true);
+                }
+                inp.placeholder = "What will you do?";
+            }
+        },
+        logout: function() { location.reload(); }
+    };
+
+    const SESS = {
+        db: [], activeId: null, userKey: '', pollInterval: null, lastData: '',
+        startPolling: function() {
+            if(this.pollInterval) clearInterval(this.pollInterval);
+            this.pollInterval = setInterval(() => {
+                if(!this.userKey) return;
+                const currentData = localStorage.getItem(this.userKey);
+                if(!currentData && this.activeId) { this.db = []; this.activeId = null; APP.renderHistory([]); return; }
+                if(currentData && currentData !== this.lastData) {
+                    this.lastData = currentData;
+                    try {
+                        this.db = JSON.parse(currentData);
+                        const updatedSess = this.db.find(s => s.id === this.activeId);
+                        if(!updatedSess) { this.activeId = null; APP.renderHistory([]); return; }
+                    } catch(e){}
+                }
+            }, 500);
+        },
+        create: function() { 
+            const id = Date.now(); 
+            this.db.push({ 
+                id: id, 
+                name: `Log ${id.toString().slice(-4)}`, 
+                hist: [], 
+                area: "The Gates", 
+                inv: [],
+                obj: "Seek Shelter",
+                mind: "Lucid",
+                fear: "Analyzing...",
+                danger: "Low",
+                time: 1380 // 23:00 or 11:00 PM
+            }); 
+            this.save(); 
+            this.select(id); 
+        },
+        select: function(id) { 
+            const s = this.db.find(x => x.id === id); 
+            if(!s) return; 
+            this.activeId = id; 
+            
+            document.getElementById('hudArea').innerText = s.area || "The Gates";
+            document.getElementById('hudObj').innerText = s.obj || "Seek Shelter";
+            document.getElementById('hudMind').innerText = s.mind || "Lucid";
+            document.getElementById('hudFear').innerText = s.fear || "Analyzing...";
+            document.getElementById('hudDanger').innerText = `DANGER: ${(s.danger || "LOW").toUpperCase()}`;
+            document.getElementById('hudDanger').style.color = s.danger === 'High' ? 'var(--red)' : '#555';
+            document.getElementById('hudTime').innerText = CLOCK.format(s.time || 1380);
+            this.renderInv(s.inv || []);
+            
+            const inp = document.getElementById('userIn');
+            inp.disabled = false;
+
+            APP.renderHistory(s.hist); 
+        },
+        save: function() { const str = JSON.stringify(this.db); localStorage.setItem(this.userKey, str); this.lastData = str; },
+        updateHistory: function(hist) {
+            const idx = this.db.findIndex(s => s.id === this.activeId);
+            if(idx !== -1) {
+                if(hist.length > 50) hist = hist.slice(hist.length - 50); 
+                this.db[idx].hist = hist;
+                if(this.db[idx].name.startsWith("Log") && hist.length > 0) {
+                    let txt = hist[0].text.replace(/(?:\*\*|__|\*)?\[INTERNAL\s*LOGIC\](?:\*\*|__|\*)?[\s\S]*?(?:\*\*|__|\*)?\[\/INTERNAL\s*LOGIC\](?:\*\*|__|\*)?/gi, '').trim();
+                    this.db[idx].name = txt.substring(0, 15) + "...";
+                }
+                this.save();
+            }
+        },
+        updateState: function(key, val, elId) {
+            const idx = this.db.findIndex(s => s.id === this.activeId);
+            if(idx !== -1) { 
+                this.db[idx][key] = val; 
+                if (elId) document.getElementById(elId).innerText = val; 
+                this.save(); 
+            }
+        },
+        updateDanger: function(val) {
+            const idx = this.db.findIndex(s => s.id === this.activeId);
+            if(idx !== -1) { 
+                this.db[idx].danger = val; 
+                const el = document.getElementById('hudDanger');
+                el.innerText = `DANGER: ${val.toUpperCase()}`;
+                el.style.color = val === 'High' ? 'var(--red)' : '#555';
+                this.save(); 
+            }
+        },
+        updateInv: function(item, isAdding) {
+            const idx = this.db.findIndex(s => s.id === this.activeId);
+            if(idx !== -1) {
+                let arr = this.db[idx].inv || [];
+                if(isAdding && !arr.includes(item)) {
+                    arr.push(item);
+                } else if (!isAdding) {
+                    arr = arr.filter(i => i.toLowerCase() !== item.toLowerCase());
+                }
+                this.db[idx].inv = arr;
+                this.renderInv(arr);
+                this.save();
+            }
+        },
+        renderInv: function(arr) {
+            const hud = document.getElementById('hudInv');
+            hud.innerHTML = '';
+            if(!arr || arr.length === 0) {
+                hud.innerHTML = '- Nothing';
+                return;
+            }
+            arr.forEach(i => {
+                const d = document.createElement('div');
+                d.innerText = `- ${i}`;
+                hud.appendChild(d);
+            });
+        },
+        export: function() { const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.db, null, 2)); const dl = document.createElement('a'); dl.setAttribute("href", dataStr); dl.setAttribute("download", `camsai_${AUTH.currentUser}.json`); dl.click(); }
+    };
+
+    const CLOCK = {
+        active: false,
+        timer: null,
+        idleSeconds: 0,
+        secondsCounter: 0,
+        format: function(mins) {
+            let h = Math.floor(mins/60) % 24;
+            let m = Math.floor(mins%60);
+            let ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12;
+            if(h === 0) h = 12;
+            return `${h}:${m<10?'0':''}${m} ${ampm}`;
+        },
+        toggle: function() {
+            this.active = !this.active;
+            const btn = document.getElementById('clockBtn');
+            if (this.active) {
+                btn.style.color = "#666";
+                btn.style.borderColor = "#333";
+                btn.innerText = "PAUSE TIME";
+                APP.addSystem("SYSTEM: The flow of time resumes.", true);
+                this.start();
+            } else {
+                btn.style.color = "var(--red)";
+                btn.style.borderColor = "var(--red)";
+                btn.innerText = "RESUME TIME";
+                clearInterval(this.timer);
+                APP.addSystem("SYSTEM: Time stands still.", true);
+            }
+        },
+        start: function() {
+            this.active = true;
+            clearInterval(this.timer);
+            this.timer = setInterval(() => {
+                if(!this.active || APP.isProcessing || !SESS.activeId || APP.isGameOver) return;
+                
+                const s = SESS.db.find(x => x.id === SESS.activeId);
+                if(!s) return;
+
+                this.secondsCounter++;
+                this.idleSeconds++;
+
+                // Idle tracking - More forgiving but lethal if ignored
+                let limit = s.danger === 'High' ? 30 : 90;
+                
+                if (this.idleSeconds >= limit) {
+                    this.triggerIdle(s.danger);
+                }
+
+                // Time ticking speed based on Fear & Danger
+                // Normal: 1 min per 10 real seconds. Fear: 1 min per 6s. Danger: 1 min per 3s.
+                let tickThreshold = s.danger === 'High' ? 3 : (s.fear !== 'Analyzing...' ? 6 : 10);
+                
+                if (this.secondsCounter >= tickThreshold) {
+                    s.time += 1;
+                    if(s.time >= 1440) s.time = 0; 
+                    document.getElementById('hudTime').innerText = this.format(s.time);
+                    SESS.save();
+                    this.secondsCounter = 0;
+                }
+            }, 1000);
+        },
+        resetIdle: function() {
+            this.idleSeconds = 0;
+        },
+        triggerIdle: function(dangerState) {
+            this.resetIdle();
+            let prompt = dangerState === 'High' 
+                ? "[SYSTEM: The player has hesitated for too long while in DANGER. Trigger [GAME_OVER: Hesitation is Death | You stood paralyzed by fear, and the horror consumed you.]]"
+                : "[SYSTEM: The player has been silent for a long time. Have Graves appear out of nowhere to offer cryptic advice, or have the Tick-Tock men approach.]";
+            
+            APP.isProcessing = true;
+            UI.think(true);
+            APP.showTyping();
+            
+            AI.ask(prompt, SESS.db.find(x => x.id === SESS.activeId).hist, true).then(r => {
+                APP.hideTyping();
+                APP.finalizeMsg(r, SESS.db.find(x => x.id === SESS.activeId));
+            }).catch(e => {
+                APP.hideTyping();
+                APP.isProcessing = false;
+            });
+        }
+    };
+
+    const FS = {
+        drives: [],
+        dirHandle: null, 
+        getKbString: function() {
+            if(this.drives.length === 0) return "(NO FILES MOUNTED)";
+            return this.drives.map(d => `[FOLDER: ${d.name}]\n${d.content.substring(0, 2000)}...`).join("\n\n");
+        },
+        mount: async function() {
+            try {
+                if(AUTH.currentUser && AUTH.currentUser.startsWith('GUEST')) {
+                    UI.confirm("GUEST MODE: MOUNT LOCAL FOLDER?", async () => { await this.doMount(); });
+                } else {
+                    await this.doMount();
+                }
+            } catch(e) { UI.status("IDLE", false); }
+        },
+        doMount: async function() {
+            const h = await window.showDirectoryPicker();
+            this.dirHandle = h; 
+            const id = Date.now();
+            let content = "";
+            let count = 0;
+            UI.status("SCANNING...", true);
+            for await (const e of h.values()) {
+                if(e.kind==='file' && e.name.match(/\.(txt|md|json|js|html|css|py|c|cpp|h)$/i)) {
+                    try {
+                        const f = await e.getFile();
+                        const t = await f.text();
+                        if(content.length < 4000) { content += `\nFILE: ${e.name}\n${t.substring(0,1000)}\n`; count++; }
+                    } catch(x){}
+                }
+            }
+            if(count === 0) content = "(Empty Folder)";
+            this.drives.push({id:id, name:h.name, content:content, status: `${count} Files`});
+            UI.status("STANDBY", false); APP.addSystem(`✅ MOUNTED: ${h.name} (Auto-Save Ready)`, true);
+        },
+        saveLogCode: async function(btn) {
+            if(!this.dirHandle) { UI.alert("PLEASE MOUNT A FOLDER FIRST."); return; }
+            const pre = btn.previousElementSibling; 
+            const code = pre.innerText;
+            const filename = prompt("FILENAME:", `game_${Date.now()}.html`);
+            if(!filename) return;
+            try {
+                const f = await this.dirHandle.getFileHandle(filename, {create: true});
+                const w = await f.createWritable(); await w.write(code); await w.close();
+                btn.innerText = "✅ SAVED";
+            } catch(e) { UI.alert("ERROR: " + e.message); }
+        }
+    };
+
+    const AI = {
+        key: null,
+        init: function() { if(YOUR_API_KEY) this.key = YOUR_API_KEY; else this.key = localStorage.getItem('camsai_api_key'); if(!this.key) document.getElementById('modal').style.display='flex'; else document.getElementById('modal').style.display='none'; },
+        manualInit: function() { const k = document.getElementById('apiKey').value.trim(); if(k) { localStorage.setItem('camsai_api_key', k); this.key = k; this.init(); } },
+        ask: async function(txt, hist, isAuto = false) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${CONFIG_MODEL}:generateContent?key=${this.key}`;
+            let relevantHist = hist.slice(0, -1); 
+            let ctx = ""; relevantHist.forEach(h => { let name = h.sender || (h.role==='model'?'GRAVES':'USER'); ctx += `${name}: ${h.text}\n`; });
+            const now = new Date().toString(); 
+            
+            let identity;
+
+            if (APP.currentMode === 'chat') {
+                identity = `You are Graves, the butler of Blackwood Manor. Write a polite letter response to the user. Keep it brief and conversational.`;
+                ctx = ""; // Clear context for chat mode
+            } else {
+                const activeSess = SESS.db.find(x => x.id === SESS.activeId);
+                let stateStr = "";
+                if (activeSess) {
+                    const invStr = (activeSess.inv && activeSess.inv.length > 0) ? activeSess.inv.join(", ") : "Empty";
+                    stateStr = `\nCURRENT AREA: ${activeSess.area || "The Gates"}\nINVENTORY: ${invStr}`;
+                }
+
+                const gameLore = `You are Graves, the impeccably polite butler of Blackwood Manor. You feed on the player's resignation after they made a Faustian deal to forget their trauma.
+THE MANOR: Iron Gates (South: flee) <-> Dead Courtyard <-> Front Doors.
+GROUND FLOOR: Grand Foyer connects to Whispering Library (East), Banquet Hall (West), Grand Staircase (Up). Banquet Hall connects to Kitchens (North), Conservatory of Frost (West). Kitchens connect to Wine Cellar (Down) and Servant's Corridors (East).
+SECOND FLOOR: Grand Staircase Landing connects to Portrait Gallery (North). Portrait Gallery connects to Wanderer's Room (East), Boudoir (West), Smoking Lounge (East far).
+ENTITIES: Porcelain Maids (attack if rules broken), Silas the Frost-Tender (hunts by sound), Elias Thorne (warns about saying names), Lady Aris (trades clues), Tick-Tock Men (steal time at midnight).
+YOUR STYLE: Formal, unsettling, atmospheric. Never break character. Keep responses 2-4 sentences, immersive narration with Graves speaking directly.
+RULES: Player cannot teleport. Must physically move through rooms. Cannot use items they don't have.`;
+                
+                identity = `${gameLore}${now}${stateStr}`;
+                ctx = ""; // Clear history context for simplicity
+            }
+            
+            let prompt;
+            if (APP.currentMode === 'chat') {
+                prompt = `${identity}\n\nUser: ${txt}\n\nGraves:`;
+            } else {
+                prompt = `${identity}\n\nPlayer: ${txt}\n\nGraves:`;
+            }
+            console.log("Prompt length:", prompt.length, "chars");
+            console.log("Prompt preview:", prompt.substring(0, 200));
+            
+             try {
+                 const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ contents:[{role:"user", parts:[{text:prompt}]}], generationConfig:{maxOutputTokens:2500} })});
+                 
+                 if (r.status !== 200) {
+                     if (r.status === 401) return "⚠️ AUTH ERROR: Invalid or expired API key.";
+                     if (r.status === 403) return "⚠️ FORBIDDEN: API key lacks required permissions.";
+                     if (r.status === 429) return "⚠️ RATE LIMIT: Too many requests. Try again later.";
+                     if (r.status >= 500) return "⚠️ SERVER ERROR: Google's service is currently unavailable.";
+                     return `⚠️ API ERROR: HTTP ${r.status}`;
+                 }
+                 
+const j = await r.json();
+                  if (!j.candidates || j.candidates.length === 0) return "⚠️ API ERROR: No response generated.";
+                  
+                  let rawResponse = j.candidates[0].content.parts[0].text;
+                  let cleanResponse = rawResponse.replace(/^(Graves:|Game Master:|System:)\s*/ig, '').trim();
+                  console.log("Raw response:", rawResponse, "Clean:", cleanResponse);
+                  return cleanResponse;
+             } catch(e) { return "⚠️ NETWORK ERROR: " + e.message; }
+        }
+    };
+
+    const APP = {
+        isProcessing: false,
+        isGameOver: false,
+        userPrefs: "", 
+        currentMode: "play",
+        
+        runPrologue: async function() {
+            APP.isProcessing = true; 
+            
+            APP.addSystem(`SYSTEM: A cold wind howls through the emptiness of your mind.`, true);
+            await new Promise(r => setTimeout(r, 4000));
+            
+            APP.addSystem(`SYSTEM: You remember nothing. Not your past. Not your purpose.`, true);
+            await new Promise(r => setTimeout(r, 4000));
+            
+            APP.addSystem(`SYSTEM: Only the freezing rain, the biting chill... and the towering iron gates of Blackwood Manor.`, true);
+            await new Promise(r => setTimeout(r, 4500));
+            
+            APP.addSystem(`SYSTEM: You have opened the book. The Game Master awaits your first move.`, true);
+            await new Promise(r => setTimeout(r, 1000));
+            
+            APP.addSystem(`SYSTEM: INSTRUCTION - To interact, use quotes for speech (e.g., "Who is there?") and describe your actions or thoughts normally (e.g., I look around the wet cobblestones).`, true);
+            await new Promise(r => setTimeout(r, 1000));
+            
+            APP.isProcessing = false; 
+            APP.triggerOpeningScene();
+        },
+
+        triggerOpeningScene: async function() {
+            if (this.isProcessing) return;
+            this.isProcessing = true;
+            UI.think(true);
+            this.showTyping();
+            const s = SESS.db.find(x => x.id === SESS.activeId);
+            const prompt = "[SYSTEM: Initiate the opening scene. Describe the freezing rain, the Manor gates, and the mysterious figure observing the player. DO NOT use his name. Wait for the player to act.]";
+            
+            try {
+                let r = await AI.ask(prompt, s.hist, true);
+                this.hideTyping();
+                this.finalizeMsg(r, s);
+            } catch(err) {
+                UI.think(false);
+                this.hideTyping();
+            } finally {
+                this.isProcessing = false;
+            }
+        },
+
+        send: async function() {
+            if (this.isProcessing || this.isGameOver) return; 
+            const b = document.getElementById('userIn'); const t = b.value.trim(); if(!t) return; b.value=''; 
+            
+            CLOCK.resetIdle();
+            
+            if(t.startsWith("/learn ")) {
+                const fact = t.replace("/learn ", "");
+                this.userPrefs += `\n[USER PREF]: ${fact}`;
+                localStorage.setItem('camsai_prefs_' + AUTH.currentUser, this.userPrefs);
+                this.addSystem(`🧠 PERSONAL PREFERENCE SAVED: "${fact}"`, true);
+                return;
+            }
+
+            const senderName = AUTH.currentUser; this.addMsg(t, 'user', senderName); SFX.playOut();
+            const s = SESS.db.find(x => x.id === SESS.activeId); s.hist.push({role:'user', text:t, sender: senderName}); SESS.updateHistory(s.hist);
+            
+            this.isProcessing = true;
+            UI.think(true); 
+            this.showTyping();
+            
+            if(GAME.active && GAME.intercept(t)) {
+                UI.think(false);
+                this.hideTyping();
+                this.isProcessing = false;
+                return;
+            }
+            
+            try {
+                let r = await AI.ask(t, s.hist);
+                console.log("API Response:", r);
+                this.hideTyping();
+                if(!r || r.trim() === "") { 
+                    console.log("Empty response received");
+                    UI.think(false); 
+                    return; 
+                }
+                if(r.includes("QUOTA_EXCEEDED")) { 
+                    UI.startCooldown(5, async () => { 
+                        this.showTyping(); 
+                        r = await AI.ask(t, s.hist); 
+                        this.hideTyping(); 
+                        this.finalizeMsg(r, s); 
+                    }); 
+                    return; 
+                }
+                if (r === "[SILENT]") { UI.think(false); return; }
+                this.finalizeMsg(r, s);
+            } catch (err) {
+                console.error("APP.send error:", err);
+                UI.think(false);
+                this.hideTyping();
+            } finally {
+                this.isProcessing = false;
+                if(document.getElementById('statusIndicator').innerText === "PROCESSING...") {
+                    setTimeout(() => UI.think(false), 5000);
+                }
+            }
+        },
+        showTyping: function() {
+            const l = document.getElementById('log');
+            const d = document.createElement('div');
+            d.id = 'typingIndicator';
+            d.className = `msg graves ${this.currentMode}`; 
+            d.innerHTML = `<div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+            l.appendChild(d);
+            l.scrollTop = l.scrollHeight;
+        },
+        hideTyping: function() {
+            const el = document.getElementById('typingIndicator');
+            if(el) el.remove();
+        },
+        finalizeMsg: function(r, s) { 
+            UI.think(false); 
+            CLOCK.resetIdle();
+            console.log("finalizeMsg input:", r);
+            
+            // Simple display - remove any remaining brackets/tags at end
+            let displayR = r.trim();
+            
+            console.log("Final displayR:", displayR);
+
+            if (displayR && displayR.length > 0) {
+                this.addMsg(displayR, 'model', 'GRAVES', true);
+                SFX.playIn(); 
+                s.hist.push({role:'model', text:displayR, sender: 'GRAVES'}); 
+                SESS.updateHistory(s.hist); 
+            }
+
+            if (false) { // Simplified - no game over handling for now
+                this.isGameOver = true;
+                setTimeout(() => {
+                    UI.showEnding(endTitle, endDesc);
+                    const inp = document.getElementById('userIn');
+                    inp.disabled = true;
+                    inp.placeholder = "The book is closed.";
+                }, 4000); 
+            }
+        },
+        addMsg: function(t, r, senderName, animate = false, isPermanent = true) {
+            const l = document.getElementById('log'); const d = document.createElement('div'); 
+            
+            let roleClass = 'guest';
+            
+            if (r === 'model' || senderName === 'GRAVES') { roleClass = `graves ${APP.currentMode}`; } 
+            else if (r === 'system') { roleClass = 'system'; }
+            else if (AUTH.userRole === 'admin' && senderName === AUTH.currentUser) { roleClass = 'admin'; }
+            
+            d.className = `msg ${roleClass}`;
+            
+            let displayText = t;
+
+            if(t.includes("<!DOCTYPE html>")) {
+                displayText = t.replace(/</g, "&lt;");
+                displayText = `<pre>${displayText}</pre><button class="save-code-btn" onclick="FS.saveLogCode(this)">💾 SAVE TO FOLDER</button>`;
+            } else {
+                displayText = displayText.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+                displayText = displayText.replace(/\*(.*?)\*/g, "<em>$1</em>");
+                displayText = displayText.replace(/`(.*?)`/g, "<code style='background:rgba(255,255,255,0.1);padding:0.2vh 0.4vw;border-radius:0.2vw;font-family:var(--font-mono);font-size:0.85em;'>$1</code>");
+            }
+
+            if (r === 'system') {
+                d.innerHTML = `<div class="bubble">${displayText}</div>`;
+                l.appendChild(d);
+                l.scrollTop = l.scrollHeight;
+                // Persistent Text - No deletion
+                return;
+            }
+
+            d.innerHTML = `<div class="bubble"></div>`;
+            l.appendChild(d); 
+            const bubbleEl = d.querySelector('.bubble');
+
+            if(animate && r === 'model') {
+                // Tom Riddle Diary effect - Word by Word Fade in (Persistent)
+                bubbleEl.innerHTML = displayText; 
+                const spans = [];
+                
+                const wrapWords = (node) => {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        const words = node.nodeValue.split(/(\s+)/);
+                        const fragment = document.createDocumentFragment();
+                        words.forEach(word => {
+                            if (word.trim().length > 0) {
+                                const span = document.createElement('span');
+                                span.className = 'fade-word'; 
+                                span.style.opacity = '0'; 
+                                span.textContent = word;
+                                fragment.appendChild(span);
+                                spans.push(span);
+                            } else {
+                                fragment.appendChild(document.createTextNode(word));
+                            }
+                        });
+                        node.parentNode.replaceChild(fragment, node);
+                    } else if (node.nodeType === Node.ELEMENT_NODE && !node.classList.contains('fade-word')) {
+                        Array.from(node.childNodes).forEach(wrapWords);
+                    }
+                };
+                
+                Array.from(bubbleEl.childNodes).forEach(wrapWords);
+                
+                spans.forEach((span, index) => {
+                    setTimeout(() => {
+                        span.style.opacity = '1';
+                        l.scrollTop = l.scrollHeight;
+                    }, index * 90); // 90ms stagger per word
+                });
+                // Note: The text is NEVER removed.
+
+            } else {
+                bubbleEl.innerHTML = displayText;
+                l.scrollTop = l.scrollHeight;
+            }
+        },
+        
+        addSystem: function(t, isPermanent = true) { this.addMsg(t, 'system', null, false, isPermanent); },
+        renderHistory: function(h) {
+            const l = document.getElementById('log'); l.innerHTML='';
+            if (h.length > 0) {
+                // Render all history as persistent
+                h.forEach(x => {
+                    let r = x.role;
+                    if (x.sender === 'GRAVES') r = 'model';
+                    this.addMsg(x.text, r, x.sender, false, true); 
+                });
+            }
+        }
+    };
+
+    const UI = {
+        think: (on) => { const ind = document.getElementById('statusIndicator'); const logo = document.getElementById('logoContainer'); if(on) { ind.innerText="PROCESSING..."; ind.style.color="var(--cyan)"; logo.classList.add('thinking'); } else { ind.innerText="STANDBY"; ind.style.color="#666"; logo.classList.remove('thinking'); } },
+        status: (t, a) => { const e = document.getElementById('statusIndicator'); e.innerText=t; e.style.color = a ? "var(--cyan)" : "#666"; },
+        startCooldown: (sec, callback) => { const bar = document.getElementById('cooldownBar'); const timer = document.getElementById('cdTimer'); bar.style.display = 'flex'; let s = sec; timer.innerText = s; const iv = setInterval(() => { s--; timer.innerText = s; if(s <= 0) { clearInterval(iv); bar.style.display = 'none'; callback(); } }, 1000); },
+        confirm: (msg, onYes) => {
+            const m = document.getElementById('sysModal'); document.getElementById('sysMsg').innerText = msg;
+            document.getElementById('sysYes').innerText = "CONFIRM";
+            document.getElementById('sysNo').innerText = "CANCEL";
+            document.getElementById('sysNo').style.display = 'block';
+            document.getElementById('sysYes').onclick = () => { m.style.display='none'; onYes(); };
+            document.getElementById('sysNo').onclick = () => { m.style.display='none'; };
+            m.style.display = 'flex';
+        },
+        alert: (msg) => {
+            const m = document.getElementById('sysModal'); document.getElementById('sysMsg').innerText = msg;
+            document.getElementById('sysYes').innerText = "OK";
+            document.getElementById('sysYes').onclick = () => { m.style.display='none'; document.getElementById('sysYes').innerText="CONFIRM"; };
+            document.getElementById('sysNo').style.display = 'none'; m.style.display = 'flex';
+        },
+        showEnding: (title, desc) => {
+            const screen = document.getElementById('endingScreen');
+            document.getElementById('endingTitle').innerText = title;
+            document.getElementById('endingDesc').innerText = desc;
+            screen.style.display = 'flex';
+            setTimeout(() => { screen.style.opacity = '1'; }, 100);
+        },
+        confirmPlayChoice: (u, mode, latestId) => {
+            const m = document.getElementById('sysModal');
+            document.getElementById('sysMsg').innerText = "A previous timeline exists for this wanderer. How would you like to proceed?";
+            const yesBtn = document.getElementById('sysYes');
+            const noBtn = document.getElementById('sysNo');
+
+            yesBtn.innerText = "CONTINUE";
+            noBtn.innerText = "BEGIN ANEW";
+            noBtn.style.display = 'block';
+
+            yesBtn.onclick = () => { m.style.display='none'; AUTH.resume(u, mode, latestId); };
+            noBtn.onclick = () => { m.style.display='none'; AUTH.startNew(u, mode); };
+            m.style.display = 'flex';
+        },
+        clearChat: () => { UI.confirm("ERASE CURRENT LOGS?", () => { SESS.updateHistory([]); APP.renderHistory([]); }); },
+        showTimeline: (page = 0) => {
+            let u = document.getElementById('authName').value.trim() || "WANDERER";
+            let key = `camsai_hist_${u}_play`;
+            let stored = localStorage.getItem(key);
+            let listEl = document.getElementById('timelineList');
+            listEl.innerHTML = '';
+            
+            let db = [];
+            if(stored) {
+                try { db = JSON.parse(stored); } catch(e) {}
+            }
+            
+            if(!db || db.length === 0) {
+                listEl.innerHTML = '<div style="color:#555; text-align:center; margin-top: 5vh; font-style:italic; font-size: 1.2vw;">The pages are blank... No prior timelines found.</div>';
+                document.getElementById('prevPageBtn').style.display = 'none';
+                document.getElementById('nextPageBtn').style.display = 'none';
+                document.getElementById('pageIndicator').innerText = '';
+            } else {
+                db.reverse();
+                const itemsPerPage = 5;
+                const totalPages = Math.ceil(db.length / itemsPerPage);
+                if (page >= totalPages) page = totalPages - 1;
+                if (page < 0) page = 0;
+                
+                const startIdx = page * itemsPerPage;
+                const endIdx = Math.min(startIdx + itemsPerPage, db.length);
+                
+                for (let i = startIdx; i < endIdx; i++) {
+                    let s = db[i];
+                    let wrap = document.createElement('div');
+                    wrap.className = 'journal-item';
+                    
+                    let btn = document.createElement('button');
+                    btn.className = 'journal-btn';
+                    btn.innerText = `Chapter: ${s.name}`;
+                    btn.onclick = () => {
+                        document.getElementById('timelineModal').style.display='none';
+                        AUTH.resume(u, 'play', s.id);
+                    };
+                    
+                    let delBtn = document.createElement('button');
+                    delBtn.className = 'journal-del';
+                    delBtn.innerHTML = '&#10006;'; 
+                    delBtn.title = "Tear out page";
+                    delBtn.onclick = () => {
+                        UI.confirm("Tear this chapter from the journal?", () => {
+                            let currentDb = JSON.parse(localStorage.getItem(key)) || [];
+                            currentDb = currentDb.filter(x => x.id !== s.id);
+                            localStorage.setItem(key, JSON.stringify(currentDb));
+                            UI.showTimeline(page); 
+                        });
+                    };
+                    
+                    wrap.appendChild(btn);
+                    wrap.appendChild(delBtn);
+                    listEl.appendChild(wrap);
+                }
+                
+                const prevBtn = document.getElementById('prevPageBtn');
+                const nextBtn = document.getElementById('nextPageBtn');
+                prevBtn.style.display = 'block';
+                nextBtn.style.display = 'block';
+                
+                prevBtn.disabled = (page === 0);
+                nextBtn.disabled = (page >= totalPages - 1);
+                
+                prevBtn.onclick = () => UI.showTimeline(page - 1);
+                nextBtn.onclick = () => UI.showTimeline(page + 1);
+                
+                document.getElementById('pageIndicator').innerText = `Page ${page + 1} of ${totalPages}`;
+            }
+            document.getElementById('timelineModal').style.display = 'flex';
+        }
+    };
+
+    const AUTO = {
+        active: false,
+        timer: null,
+        toggle: () => {
+            AUTO.active = !AUTO.active;
+            const btn = document.getElementById('autoBtn');
+            if(AUTO.active) {
+                btn.style.color = "var(--green)";
+                btn.style.borderColor = "var(--green)";
+                btn.innerText = "IDLE EVENTS: ON";
+                APP.addSystem("SYSTEM: AUTO-THOUGHT LOOP ENGAGED.", true);
+                if(SESS.db.find(x => x.id === SESS.activeId).hist.length > 0) AUTO.loop();
+            } else {
+                btn.style.color = "#888";
+                btn.style.borderColor = "#333";
+                btn.innerText = "IDLE EVENTS";
+                clearTimeout(AUTO.timer);
+                APP.addSystem("SYSTEM: AUTO-THOUGHT LOOP DISENGAGED.", true);
+            }
+        },
+        stop: () => {
+            if(AUTO.active) AUTO.toggle();
+        },
+        loop: () => {
+            if(!AUTO.active) return;
+            clearTimeout(AUTO.timer);
+            AUTO.timer = setTimeout(async () => {
+                if(!AUTO.active || APP.isProcessing) return; 
+                const prompt = "(Auto-Continue: Expand on your last thought or introduce a relevant new concept. Keep it concise.)";
+                try {
+                    APP.isProcessing = true;
+                    UI.think(true);
+                    APP.showTyping();
+                    let r = await AI.ask(prompt, SESS.db.find(x => x.id === SESS.activeId).hist, true);
+                    APP.hideTyping();
+                    APP.finalizeMsg(r, SESS.db.find(x => x.id === SESS.activeId));
+                } catch(e) { 
+                    APP.hideTyping(); 
+                    AUTO.stop(); 
+                } finally {
+                    APP.isProcessing = false;
+                }
+            }, 4000);
+        }
+    };
+    
+    const originalFinalize = APP.finalizeMsg;
+    APP.finalizeMsg = function(r, s) {
+        originalFinalize.call(APP, r, s);
+        if (r.includes("API ERROR") && AUTO.active) {
+            AUTO.stop();
+        } else if (AUTO.active) {
+            AUTO.loop();
+        }
+    };
+
+    const SFX = { playIn: () => { try { SFX.tone(800, 'sine', 0.1); } catch(e){} }, playOut: () => { try { SFX.tone(400, 'triangle', 0.05); } catch(e){} }, tone: (f,t,d) => { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.type=t; o.frequency.value=f; o.connect(g); g.connect(c.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.00001, c.currentTime+d); o.stop(c.currentTime+d); } catch(e) {} } };
+    
+    document.getElementById('userIn').addEventListener('keydown', e => { if(e.key==='Enter' && !e.shiftKey) { e.preventDefault(); APP.send(); }});
+    document.getElementById('sidebar').classList.add('locked');
+
+    // Mobile optimizations
+    (function() {
+        const mobileBreakpoint = 768;
+        function isMobile() { return window.innerWidth <= mobileBreakpoint; }
+        
+        // Auto fullscreen on first touch/click
+        function requestFullscreen() {
+            const docEl = document.documentElement;
+            if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+            else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen().catch(() => {});
+        }
+        
+        function attachFullscreen() {
+            document.addEventListener('touchstart', function onFirstTouch() {
+                requestFullscreen();
+                document.removeEventListener('touchstart', onFirstTouch);
+            }, { once: true });
+            document.addEventListener('click', function onFirstClick() {
+                requestFullscreen();
+                document.removeEventListener('click', onFirstClick);
+            }, { once: true });
+        }
+        
+        // Mobile sidebar toggle
+        function createMobileSidebar() {
+            if (!document.getElementById('sidebarToggle')) {
+                const btn = document.createElement('div');
+                btn.id = 'sidebarToggle';
+                btn.className = 'sidebar-toggle';
+                btn.innerHTML = '☰';
+                btn.onclick = function() {
+                    document.getElementById('sidebar').classList.toggle('mobile-open');
+                };
+                document.body.appendChild(btn);
+            }
+        }
+        
+        function initMobile() {
+            if (isMobile()) {
+                document.body.classList.add('mobile-active');
+                createMobileSidebar();
+                attachFullscreen();
+            }
+        }
+        
+        window.addEventListener('resize', function() {
+            if (isMobile()) {
+                document.body.classList.add('mobile-active');
+                createMobileSidebar();
+            } else {
+                document.body.classList.remove('mobile-active');
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar) sidebar.classList.remove('mobile-open');
+                const toggle = document.getElementById('sidebarToggle');
+                if (toggle) toggle.style.display = 'flex';
+            }
+        });
+        
+        initMobile();
+    })();
+</script>
+<script>
+    // Listen for key presses
+    document.addEventListener('keydown', function(event) {
+        // Check if the pressed key is the Escape key
+        if (event.key === 'Escape') {
+            // Redirect back to the hub
+            window.location.href = 'index(mobile).html';
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalyst Studios - Products</title>
+    <style>
+        /* This prevents padding from causing scroll bars */
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-color: #0a0a0c;
+            --card-bg: #16161a;
+            --text-main: #e0e6ed;
+            --accent: #00e5ff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden; /* Double-layered protection against horizontal scrolling */
+        }
+
+        /* --- Updated Header Section --- */
+        header {
+            position: relative;
+            text-align: center;
+            margin-bottom: 5vh;
+            padding: 4%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* The studio logo placed behind the text */
+        .header-bg {
+            position: absolute;
+            width: 45%; /* Percentage based size */
+            max-width: 400px; /* Prevents it from getting too massive on 4k screens */
+            height: auto;
+            opacity: 0.35; /* Increased from 0.15 for better visibility */
+            z-index: 0;
+            pointer-events: none; 
+            filter: grayscale(40%) contrast(1.2); /* Reduced grayscale so some original color shines through */
+        }
+
+        h1 {
+            position: relative;
+            z-index: 1; 
+            font-weight: 300;
+            font-size: clamp(1.5rem, 4vw, 2.5rem); /* Scales text dynamically */
+            letter-spacing: 4px;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin: 0;
+            text-shadow: 0px 4px 15px rgba(0, 0, 0, 0.9);
+        }
+
+        /* --- Project Grid --- */
+        .portal-grid {
+            display: flex;
+            gap: 3%; /* Percentage based spacing */
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 90%; /* Keeps it from touching the edges */
+            max-width: 1200px;
+            padding: 2%;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid #2a2a35;
+            border-radius: 12px;
+            padding: 2%;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-main);
+            width: 28%; /* Percentage based width */
+            min-width: 220px; /* Prevents them from getting too skinny on phones */
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 3%;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 20px rgba(0, 229, 255, 0.15);
+        }
+
+        .card img {
+            width: 100%;
+            height: auto;
+            max-height: 15vh; /* Scales based on viewport height */
+            object-fit: contain;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .card h2 {
+            font-size: clamp(1rem, 1.5vw, 1.2rem);
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="Catalyst Studios' logo.png" alt="Catalyst Studios Background" class="header-bg">
+        <h1>Catalyst Studio Products</h1>
+    </header>
+
+    <div class="portal-grid">
+        <a href="Graves33(mobile).html" class="card">
+            <img src="Blackwood.jpg" alt="Blackwood">
+            <h2>BLACKWOOD</h2>
+        </a>
+
+        <a href="CamieTest29(mobile) (use for demo).html" class="card">
+            <img src="CAMSAI logo (Prototype).png" alt="CAMSAI">
+            <h2>CAMSAI</h2>
+        </a>
+
+        <a href="FATAL ERROR(mobile).html" class="card">
+            <img src="FATAL ERROR logo.png" alt="FATAL ERROR">
+            <h2>FATAL ERROR</h2>
+        </a>
+    </div>
+
+</body>
+</html>
